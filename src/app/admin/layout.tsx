@@ -276,13 +276,8 @@ export default function AdminLayout({
               </div>
             </div>
 
-            {/* Quick Status & Sign Out */}
+            {/* Sign Out */}
             <div className="flex items-center gap-4">
-              <div className="hidden sm:flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[var(--paper)] border border-[var(--line)] text-sm text-[var(--ink)] font-semibold">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>CDSCO &amp; FSSAI Active</span>
-              </div>
-
               <button
                 type="button"
                 onClick={handleLogout}
@@ -294,7 +289,7 @@ export default function AdminLayout({
           </header>
 
           {/* Page Content with Generous Whitespacing */}
-          <main className="flex-1 p-6 sm:p-10 lg:p-12 max-w-[var(--wrap)] w-full mx-auto">
+          <main className="flex-1 p-6 sm:p-8 lg:p-10 w-full">
             {children}
           </main>
         </div>

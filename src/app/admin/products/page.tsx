@@ -1,15 +1,13 @@
 "use client";
 
 import React, { useState, useEffect, useMemo } from "react";
+import Link from "next/link";
 import {
   Product,
   ProductCategory,
   ProductStockStatus,
-  ComplianceStatus,
   ProductStatus,
   getProducts,
-  addProduct,
-  updateProduct,
   deleteProduct,
   duplicateProduct,
   bulkUpdateProductStatus,
@@ -28,34 +26,9 @@ export default function AdminProductsPage() {
   const [search, setSearch] = useState("");
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  // Modal states
-  const [isModalOpen, setIsModalOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<Product | null>(null);
   const [viewProduct, setViewProduct] = useState<Product | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
-
-  // Form State
-  const initialFormData = {
-    name: "",
-    koreanName: "",
-    brand: "",
-    category: "skincare-beauty" as ProductCategory,
-    subCategory: "Serums & Essences",
-    sku: "",
-    hsnCode: "33049910",
-    tradePrice: 500,
-    mrp: 999,
-    moq: "36 units",
-    stock: 100,
-    stockStatus: "in_stock" as ProductStockStatus,
-    complianceStatus: "CDSCO Form 43 Registered" as ComplianceStatus,
-    shelfLifeMonths: 36,
-    status: "active" as ProductStatus,
-    featured: false,
-    description: "",
-  };
-  const [formData, setFormData] = useState(initialFormData);
 
   // Load products
   const refreshProducts = () => {
@@ -136,57 +109,6 @@ export default function AdminProductsPage() {
 
   const handleSelectOne = (id: string) => {
     setSelectedIds((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]));
-  };
-
-  // Open Add Modal
-  const handleOpenAdd = () => {
-    setEditingProduct(null);
-    setFormData(initialFormData);
-    setIsModalOpen(true);
-  };
-
-  // Open Edit Modal
-  const handleOpenEdit = (p: Product) => {
-    setEditingProduct(p);
-    setFormData({
-      name: p.name,
-      koreanName: p.koreanName,
-      brand: p.brand,
-      category: p.category,
-      subCategory: p.subCategory,
-      sku: p.sku,
-      hsnCode: p.hsnCode,
-      tradePrice: p.tradePrice,
-      mrp: p.mrp,
-      moq: p.moq,
-      stock: p.stock,
-      stockStatus: p.stockStatus,
-      complianceStatus: p.complianceStatus,
-      shelfLifeMonths: p.shelfLifeMonths,
-      status: p.status,
-      featured: p.featured || false,
-      description: p.description,
-    });
-    setIsModalOpen(true);
-  };
-
-  // Save Product (Create or Update)
-  const handleSave = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!formData.name.trim() || !formData.brand.trim()) {
-      alert("Product name and Brand are required.");
-      return;
-    }
-
-    if (editingProduct) {
-      updateProduct(editingProduct.id, formData);
-      showToast(`Updated product "${formData.name}"`);
-    } else {
-      addProduct(formData);
-      showToast(`Added new product "${formData.name}"`);
-    }
-    setIsModalOpen(false);
-    refreshProducts();
   };
 
   // Delete Handlers
