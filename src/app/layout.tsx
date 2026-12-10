@@ -60,7 +60,7 @@ export default function RootLayout({
       lang="en-IN"
       className={`${instrumentSerif.variable} ${manrope.variable} ${notoSerifKr.variable} scroll-smooth`}
     >
-      <body className="bg-[var(--hanji)] text-[var(--ink)] font-sans antialiased min-h-screen flex flex-col selection:bg-[#FFF0B8] selection:text-[#5B4300]">
+      <body className="bg-[var(--hanji)] text-[var(--ink)] font-sans antialiased min-h-screen flex flex-col overflow-x-hidden selection:bg-[#FFF0B8] selection:text-[#5B4300]">
         <Suspense fallback={null}>
           <HeaderNav />
         </Suspense>
