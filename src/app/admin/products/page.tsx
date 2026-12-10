@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
+import { toast } from "react-toastify";
 import {
   Product,
   ProductCategory,
@@ -43,8 +44,7 @@ export default function AdminProductsPage() {
   }, []);
 
   const showToast = (msg: string) => {
-    setFeedbackMsg(msg);
-    setTimeout(() => setFeedbackMsg(null), 3500);
+    toast.success(msg);
   };
 
   // Metrics

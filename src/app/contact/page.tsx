@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Icon } from "@/components/ArtSvg";
 import { CONFIG } from "@/data/koreanLogisticsData";
 import { saveContactLead } from "@/lib/leadsStore";
+import { toast } from "react-toastify";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -30,6 +31,9 @@ export default function ContactPage() {
         source: "Contact Us Page",
       });
       setSubmitted(true);
+      toast.success("Message sent! Our team will get back to you shortly.");
+    } else {
+      toast.error("Please fill in your name, email, and message.");
     }
   };
 

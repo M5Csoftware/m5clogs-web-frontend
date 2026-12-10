@@ -4,6 +4,8 @@ import HeaderNav from "@/components/HeaderNav";
 import { Suspense } from "react";
 import FooterSection from "@/components/FooterSection";
 import "./globals.css";
+import "react-toastify/dist/ReactToastify.css";
+import { ToastContainer } from "react-toastify";
 
 const instrumentSerif = Instrument_Serif({
   weight: "400",
@@ -70,6 +72,15 @@ export default function RootLayout({
         <Suspense fallback={null}>
           <FooterSection />
         </Suspense>
+        <ToastContainer
+          position="bottom-right"
+          autoClose={3500}
+          hideProgressBar={false}
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+          theme="light"
+        />
       </body>
     </html>
   );
