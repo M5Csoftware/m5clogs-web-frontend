@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "./api";
+
 export interface ContactLead {
   id: string;
   name: string;
@@ -233,6 +235,10 @@ export function saveContactLead(data: {
   if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_KEY_CONTACT, JSON.stringify(updated));
     notifyStorageChange();
+    void apiFetch("/api/leads/contact", {
+      method: "POST",
+      body: JSON.stringify(newLead),
+    });
   }
   return newLead;
 }
@@ -303,6 +309,10 @@ export function savePartnershipLead(data: {
   if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_KEY_PARTNERSHIP, JSON.stringify(updated));
     notifyStorageChange();
+    void apiFetch("/api/leads/partnership", {
+      method: "POST",
+      body: JSON.stringify(newLead),
+    });
   }
   return newLead;
 }
@@ -356,6 +366,10 @@ export function saveNewsletterLead(email: string, source = "Website Footer"): Ne
   if (typeof window !== "undefined") {
     localStorage.setItem(STORAGE_KEY_NEWSLETTER, JSON.stringify(updated));
     notifyStorageChange();
+    void apiFetch("/api/leads/newsletter", {
+      method: "POST",
+      body: JSON.stringify({ email, source }),
+    });
   }
   return newLead;
 }
