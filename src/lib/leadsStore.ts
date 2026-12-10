@@ -382,3 +382,89 @@ export function deleteNewsletterLead(id: string) {
     notifyStorageChange();
   }
 }
+
+export async function syncLeadsFromServer(): Promise<void> {
+  if (typeof window === "undefined") return;
+  const res = await apiFetch<{
+    success: boolean;
+    leads?: Array<{
+      _id: string;
+      leadType: "contact" | "partnership" | "newsletter";
+      name?: string;
+      company?: string;
+      email: string;
+      phone?: string;
+      topic?: string;
+      message?: string;
+      source?: string;
+      bizType?: string;
+      city?: string;
+      categories?: string[];
+      details?: string;
+      enquiryType?: string;
+      status?: string;
+      createdAt?: string;
+    }>;
+  }>("/api/leads");
+
+  if (!res?.success || !Array.isArray(res.leads) || res.leads.length === 0) return;
+
+  const contact: ContactLead[] = [];
+  const partnership: PartnershipLead[] = [];
+  const newsletter: NewsletterLead[] = [];
+
+  for (const l of res.leads) {
+    const dateStr = l.createdAt
+      ? formatLeadDateTime(new Date(l.createdAt))
+      : formatLeadDateTime();
+
+    if (l.leadType === "contact") {
+      contact.push({
+        id: l._id,
+        name: l.name || "Unknown",
+        company: l.company || "Individual / Unspecified",
+        email: l.email,
+        phone: l.phone || "Not provided",
+        topic: l.topic || "General enquiry",
+        message: l.message || "",
+        createdAt: dateStr,
+        status: (l.status as ContactLead["status"]) || "New",
+        source: l.source || "Contact Page Form",
+      });
+    } else if (l.leadType === "partnership") {
+      partnership.push({
+        id: l._id,
+        name: l.name || "Unknown",
+        company: l.company || "Unspecified",
+        email: l.email,
+        phone: l.phone || "Not provided",
+        bizType: l.bizType || "Retailer",
+        city: l.city || "India",
+        categories: l.categories || [],
+        details: l.details || "No additional notes provided.",
+        enquiryType: l.enquiryType || "Partnership Inquiry",
+        createdAt: dateStr,
+        status: (l.status as PartnershipLead["status"]) || "New",
+      });
+    } else if (l.leadType === "newsletter") {
+      newsletter.push({
+        id: l._id,
+        email: l.email,
+        source: l.source || "Website Footer",
+        createdAt: dateStr,
+        status: l.status === "Unsubscribed" ? "Unsubscribed" : "Active",
+      });
+    }
+  }
+
+  if (contact.length > 0) {
+    localStorage.setItem(STORAGE_KEY_CONTACT, JSON.stringify(contact));
+  }
+  if (partnership.length > 0) {
+    localStorage.setItem(STORAGE_KEY_PARTNERSHIP, JSON.stringify(partnership));
+  }
+  if (newsletter.length > 0) {
+    localStorage.setItem(STORAGE_KEY_NEWSLETTER, JSON.stringify(newsletter));
+  }
+  notifyStorageChange();
+}
