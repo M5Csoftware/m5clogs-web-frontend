@@ -158,7 +158,7 @@ export default function AdminProductsPage() {
   };
 
   return (
-    <div className="p-6 sm:p-10 max-w-7xl mx-auto space-y-8">
+    <div className="space-y-8 w-full">
       {/* Toast Notification */}
       {feedbackMsg && (
         <div className="fixed bottom-6 right-6 z-50 px-5 py-3.5 bg-[var(--ink)] text-white text-sm font-semibold rounded-2xl shadow-2xl flex items-center gap-3 border border-white/10 animate-fade-in">
@@ -216,16 +216,15 @@ export default function AdminProductsPage() {
             Reset Catalog
           </button>
 
-          <button
-            type="button"
-            onClick={handleOpenAdd}
+          <Link
+            href="/admin/products/new"
             className="px-5 py-2.5 rounded-xl bg-[var(--persimmon)] hover:bg-[var(--persimmon-d)] text-white text-xs font-bold shadow-xs transition flex items-center gap-2 cursor-pointer"
           >
             <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
             </svg>
             <span>Add Product</span>
-          </button>
+          </Link>
         </div>
       </div>
 
@@ -665,16 +664,15 @@ export default function AdminProductsPage() {
                           </button>
 
                           {/* Edit button */}
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEdit(p)}
-                            className="p-2 text-[var(--muted)] hover:text-[var(--persimmon)] hover:bg-[var(--peach)]/20 rounded-lg transition cursor-pointer group"
+                          <Link
+                            href={`/admin/products/${p.id}/edit`}
+                            className="p-2 text-[var(--muted)] hover:text-[var(--persimmon)] hover:bg-[var(--peach)]/20 rounded-lg transition cursor-pointer group inline-flex items-center justify-center"
                             title="Edit Product"
                           >
                             <svg className="w-5 h-5 shrink-0 min-w-[20px] min-h-[20px] group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.8}>
                               <path strokeLinecap="round" strokeLinejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
                             </svg>
-                          </button>
+                          </Link>
 
                           {/* Duplicate */}
                           <button
@@ -710,317 +708,6 @@ export default function AdminProductsPage() {
         </div>
       </div>
 
-      {/* CREATE / EDIT PRODUCT MODAL */}
-      {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs overflow-y-auto">
-          <div className="bg-[var(--paper)] rounded-3xl border border-[var(--line)] shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto animate-fade-in font-sans">
-            {/* Header */}
-            <div className="p-6 border-b border-[var(--line)] flex items-center justify-between sticky top-0 bg-[var(--paper)] z-10">
-              <div>
-                <h3 className="text-xl font-black text-[var(--ink)]">
-                  {editingProduct ? "Edit Product" : "Add New Korean Product"}
-                </h3>
-                <p className="text-xs text-[var(--muted)] mt-0.5">
-                  Enter wholesale trade rates, Indian regulatory compliance, and packaging specs.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded-full border border-[var(--line)] flex items-center justify-center text-[var(--muted)] hover:text-[var(--ink)] cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            {/* Form */}
-            <form onSubmit={handleSave} className="p-6 space-y-6">
-              {/* Product Title & Korean Hangul */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                    Product Title *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.name}
-                    onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    placeholder="e.g. Centella Soothing Ampoule 100ml"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-medium focus:border-[var(--persimmon)] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                    Korean Hangul Name
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.koreanName}
-                    onChange={(e) => setFormData({ ...formData, koreanName: e.target.value })}
-                    placeholder="e.g. 마다가스카르 센텔라 앰플"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-kr font-medium focus:border-[var(--persimmon)] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Brand, Category & SubCategory */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                    Brand Name *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.brand}
-                    onChange={(e) => setFormData({ ...formData, brand: e.target.value })}
-                    placeholder="e.g. Skin1004, Samyang, COSRX"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-medium focus:border-[var(--persimmon)] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                    Category *
-                  </label>
-                  <select
-                    value={formData.category}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        category: e.target.value as ProductCategory,
-                        subCategory:
-                          e.target.value === "skincare-beauty"
-                            ? "Serums & Essences"
-                            : "Korean Instant Noodles",
-                        hsnCode: e.target.value === "skincare-beauty" ? "33049910" : "19023010",
-                        complianceStatus:
-                          e.target.value === "skincare-beauty"
-                            ? "CDSCO Form 43 Registered"
-                            : "FSSAI Green Dot (Veg)",
-                      })
-                    }
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-semibold focus:border-[var(--persimmon)] focus:outline-none cursor-pointer"
-                  >
-                    <option value="skincare-beauty">Korean Skincare & Beauty</option>
-                    <option value="food-beverages">Korean Food & Beverages</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                    Subcategory *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={formData.subCategory}
-                    onChange={(e) => setFormData({ ...formData, subCategory: e.target.value })}
-                    placeholder="e.g. Serums, Toners, Instant Noodles"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-medium focus:border-[var(--persimmon)] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* SKU & HSN Code */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                    SKU Code
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.sku}
-                    onChange={(e) => setFormData({ ...formData, sku: e.target.value.toUpperCase() })}
-                    placeholder="e.g. SKN-1004-AMP"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-mono focus:border-[var(--persimmon)] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                    Indian Customs HSN Code
-                  </label>
-                  <input
-                    type="text"
-                    value={formData.hsnCode}
-                    onChange={(e) => setFormData({ ...formData, hsnCode: e.target.value })}
-                    placeholder="e.g. 33049910 or 19023010"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-mono focus:border-[var(--persimmon)] focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Pricing & MOQ */}
-              <div className="p-4 rounded-2xl bg-[var(--hanji)]/60 border border-[var(--line)] space-y-4">
-                <span className="text-xs font-black uppercase tracking-wider text-[var(--persimmon)] block">
-                  Wholesale Pricing & MOQ
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--ink)] mb-1">
-                      Trade Price (₹ / unit)
-                    </label>
-                    <input
-                      type="number"
-                      required
-                      min={1}
-                      value={formData.tradePrice}
-                      onChange={(e) => setFormData({ ...formData, tradePrice: Number(e.target.value) })}
-                      className="w-full px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-bold focus:border-[var(--persimmon)] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--ink)] mb-1">
-                      Retail MRP (₹)
-                    </label>
-                    <input
-                      type="number"
-                      required
-                      min={1}
-                      value={formData.mrp}
-                      onChange={(e) => setFormData({ ...formData, mrp: Number(e.target.value) })}
-                      className="w-full px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-bold focus:border-[var(--persimmon)] focus:outline-none"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[var(--ink)] mb-1">
-                      Minimum Order (MOQ)
-                    </label>
-                    <input
-                      type="text"
-                      value={formData.moq}
-                      onChange={(e) => setFormData({ ...formData, moq: e.target.value })}
-                      placeholder="e.g. 48 units (1 carton)"
-                      className="w-full px-3.5 py-2 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-medium focus:border-[var(--persimmon)] focus:outline-none"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Inventory & Regulatory Compliance */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                    Warehouse Units Stock
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    value={formData.stock}
-                    onChange={(e) => {
-                      const units = Number(e.target.value);
-                      const stockStatus: ProductStockStatus =
-                        units <= 0 ? "out_of_stock" : units < 50 ? "low_stock" : "in_stock";
-                      setFormData({ ...formData, stock: units, stockStatus });
-                    }}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-bold focus:border-[var(--persimmon)] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                    Stock Status
-                  </label>
-                  <select
-                    value={formData.stockStatus}
-                    onChange={(e) => setFormData({ ...formData, stockStatus: e.target.value as ProductStockStatus })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-semibold focus:border-[var(--persimmon)] focus:outline-none cursor-pointer"
-                  >
-                    <option value="in_stock">In Stock</option>
-                    <option value="low_stock">Low Stock (&lt; 50)</option>
-                    <option value="pre_order">Pre-Order</option>
-                    <option value="out_of_stock">Out of Stock</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                    Port Compliance
-                  </label>
-                  <select
-                    value={formData.complianceStatus}
-                    onChange={(e) => setFormData({ ...formData, complianceStatus: e.target.value as ComplianceStatus })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-semibold focus:border-[var(--persimmon)] focus:outline-none cursor-pointer"
-                  >
-                    <option value="CDSCO Form 43 Registered">CDSCO Form 43 Registered</option>
-                    <option value="FSSAI Green Dot (Veg)">FSSAI Green Dot (Veg)</option>
-                    <option value="FSSAI Brown Dot (Non-Veg)">FSSAI Brown Dot (Non-Veg)</option>
-                    <option value="Documentation Pending">Documentation Pending</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Shelf Life & Status */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                    Shelf Life (Months)
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    max={60}
-                    value={formData.shelfLifeMonths}
-                    onChange={(e) => setFormData({ ...formData, shelfLifeMonths: Number(e.target.value) })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-medium focus:border-[var(--persimmon)] focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                    Publication Status
-                  </label>
-                  <select
-                    value={formData.status}
-                    onChange={(e) => setFormData({ ...formData, status: e.target.value as ProductStatus })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-semibold focus:border-[var(--persimmon)] focus:outline-none cursor-pointer"
-                  >
-                    <option value="active">Active (Available for B2B Orders)</option>
-                    <option value="draft">Draft (Under Review)</option>
-                    <option value="archived">Archived</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* Description */}
-              <div>
-                <label className="block text-xs font-bold uppercase tracking-wider text-[var(--ink)] mb-1.5">
-                  Product Description & Ingredients
-                </label>
-                <textarea
-                  rows={3}
-                  value={formData.description}
-                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
-                  placeholder="Key features, formulation, packaging format, and storage recommendations..."
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-[var(--line)] bg-[var(--paper)] text-sm font-medium focus:border-[var(--persimmon)] focus:outline-none"
-                />
-              </div>
-
-              {/* Modal Action Buttons */}
-              <div className="pt-4 border-t border-[var(--line)] flex items-center justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="px-5 py-2.5 rounded-xl border border-[var(--line)] text-sm font-bold text-[var(--muted)] hover:bg-[var(--hanji)] transition cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[var(--persimmon)] hover:bg-[var(--persimmon-d)] text-white text-sm font-bold shadow-xs transition cursor-pointer"
-                >
-                  {editingProduct ? "Save Changes" : "Create Product"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
 
       {/* QUICK VIEW SPEC SHEET MODAL */}
       {viewProduct && (
@@ -1079,17 +766,13 @@ export default function AdminProductsPage() {
             <p className="text-xs text-[var(--muted)] leading-relaxed">{viewProduct.description}</p>
 
             <div className="pt-2 flex items-center justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  const p = viewProduct;
-                  setViewProduct(null);
-                  handleOpenEdit(p);
-                }}
+              <Link
+                href={`/admin/products/${viewProduct.id}/edit`}
+                onClick={() => setViewProduct(null)}
                 className="px-4 py-2 rounded-xl bg-[var(--persimmon)] text-white text-xs font-bold hover:bg-[var(--persimmon-d)] transition cursor-pointer"
               >
                 Edit Product
-              </button>
+              </Link>
             </div>
           </div>
         </div>

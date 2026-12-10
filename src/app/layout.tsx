@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Manrope, Noto_Serif_KR } from "next/font/google";
 import HeaderNav from "@/components/HeaderNav";
+import { Suspense } from "react";
 import FooterSection from "@/components/FooterSection";
 import "./globals.css";
 
@@ -58,11 +59,17 @@ export default function RootLayout({
       className={`${instrumentSerif.variable} ${manrope.variable} ${notoSerifKr.variable} scroll-smooth`}
     >
       <body className="bg-[var(--hanji)] text-[var(--ink)] font-sans antialiased min-h-screen flex flex-col selection:bg-[#FFF0B8] selection:text-[#5B4300]">
-        <HeaderNav />
+        <Suspense fallback={null}>
+          <HeaderNav />
+        </Suspense>
         <main id="app" className="flex-1 focus:outline-none">
+          <Suspense fallback={null}>
           {children}
+        </Suspense>
         </main>
-        <FooterSection />
+        <Suspense fallback={null}>
+          <FooterSection />
+        </Suspense>
       </body>
     </html>
   );
