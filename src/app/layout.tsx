@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Manrope, Noto_Serif_KR } from "next/font/google";
+import { Jost, Noto_Sans_KR } from "next/font/google";
 import HeaderNav from "@/components/HeaderNav";
 import { Suspense } from "react";
 import FooterSection from "@/components/FooterSection";
@@ -7,22 +7,15 @@ import "./globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import { ToastContainer } from "react-toastify";
 
-const instrumentSerif = Instrument_Serif({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-serif",
-  display: "swap",
-});
-
-const manrope = Manrope({
-  weight: ["400", "500", "600", "700", "800"],
+const jost = Jost({
+  weight: ["300", "400", "500", "600", "700", "800"],
   subsets: ["latin"],
   variable: "--font-sans",
   display: "swap",
 });
 
-const notoSerifKr = Noto_Serif_KR({
-  weight: ["500", "700"],
+const notoSansKr = Noto_Sans_KR({
+  weight: ["400", "500", "700"],
   subsets: ["latin"],
   variable: "--font-kr",
   display: "swap",
@@ -58,9 +51,9 @@ export default function RootLayout({
   return (
     <html
       lang="en-IN"
-      className={`${instrumentSerif.variable} ${manrope.variable} ${notoSerifKr.variable} scroll-smooth`}
+      className={`${jost.variable} ${notoSansKr.variable} scroll-smooth`}
     >
-      <body className="bg-[var(--hanji)] text-[var(--ink)] font-sans antialiased min-h-screen flex flex-col overflow-x-hidden selection:bg-[#FFF0B8] selection:text-[#5B4300]">
+      <body className="bg-[var(--hanji)] text-[var(--ink)] font-sans antialiased min-h-screen flex flex-col overflow-x-hidden selection:bg-[#FDE8EC] selection:text-[#C8102E]">
         <Suspense fallback={null}>
           <HeaderNav />
         </Suspense>

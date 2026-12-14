@@ -1,26 +1,26 @@
 @import "tailwindcss";
 
 :root {
-  --ink: #14161C;
-  --ink-2: #22252E;
-  --hanji: #F7F2EA;
-  --hanji-2: #EEE5D6;
-  --paper: #FFFDF9;
-  --celadon: #A9CBBB;
-  --celadon-l: #DCEBE3;
-  --jade: #2F6B5C;
-  --jade-d: #21503F;
-  --persimmon: #E2552D;
-  --persimmon-d: #C2421D;
-  --peach: #F7D2C2;
-  --rose: #F2C9CF;
-  --gold: #C9A45C;
-  --muted: #5E5A55;
-  --line: #E2D9CB;
+  --ink: #111111;
+  --ink-2: #1C1C1C;
+  --hanji: #FFFFFF;
+  --hanji-2: #F2F2F2;
+  --paper: #F7F7F7;
+  --celadon: #FF6B84;
+  --celadon-l: #FDE8EC;
+  --jade: #C8102E;
+  --jade-d: #A00D25;
+  --persimmon: #EA1B40;
+  --persimmon-d: #C8102E;
+  --peach: #F2F2F2;
+  --rose: #F2F2F2;
+  --gold: #888888;
+  --muted: #555555;
+  --line: #E5E5E5;
   --ok: #1E6B4A;
-  --serif: var(--font-serif), "Instrument Serif", Georgia, serif;
-  --sans: var(--font-sans), "Manrope", system-ui, sans-serif;
-  --kr: var(--font-kr), "Noto Serif KR", "Nanum Myeongjo", serif;
+  --serif: var(--font-sans), "Jost", sans-serif;
+  --sans: var(--font-sans), "Jost", sans-serif;
+  --kr: var(--font-kr), "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
   --wrap: min(1860px, 96vw);
 }
 
