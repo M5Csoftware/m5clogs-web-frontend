@@ -10,6 +10,7 @@ import type {
   Submission,
   SubmissionStatus,
 } from "@/lib/adminStore";
+import { BASE_PATH } from "@/lib/config";
 import { CATS, type CategoryKey } from "@/lib/catalog";
 import { AdminSidebar, type AdminTab } from "./AdminSidebar";
 import { BrandLogo, Icon } from "./Icons";
@@ -112,7 +113,7 @@ export function AdminDashboard({
     setLoginError("");
     setLoginLoading(true);
     try {
-      const res = await fetch("/api/admin/login", {
+      const res = await fetch(`${BASE_PATH}/api/admin/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ username: loginUser, password: loginPass }),
@@ -123,7 +124,7 @@ export function AdminDashboard({
         setLoginLoading(false);
         return;
       }
-      const dataRes = await fetch("/api/admin/data");
+      const dataRes = await fetch(`${BASE_PATH}/api/admin/data`);
       const store = (await dataRes.json()) as AdminStoreData;
       setData(store);
       setCfg(store.config);
@@ -138,7 +139,7 @@ export function AdminDashboard({
   };
 
   const handleLogout = async () => {
-    await fetch("/api/admin/logout", { method: "POST" });
+    await fetch(`${BASE_PATH}/api/admin/logout`, { method: "POST" });
     setAuthenticated(false);
     setData(null);
     setLoginPass("");
@@ -147,7 +148,7 @@ export function AdminDashboard({
   const patchStore = async (payload: Record<string, unknown>, msg: string) => {
     setSaving(true);
     try {
-      const res = await fetch("/api/admin/data", {
+      const res = await fetch(`${BASE_PATH}/api/admin/data`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),

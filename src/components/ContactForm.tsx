@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CONFIG, trackEvent } from "@/lib/config";
+import { BASE_PATH, CONFIG, trackEvent } from "@/lib/config";
 import { Icon } from "./Icons";
 
 const TOPICS = [
@@ -41,7 +41,7 @@ export function ContactForm({ defaultTopic }: { defaultTopic?: string }) {
       return;
     }
     trackEvent("form_submit", { form: "contact" });
-    fetch("/api/submissions", {
+    fetch(`${BASE_PATH}/api/submissions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

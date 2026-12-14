@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ENQ_TYPES } from "@/lib/catalog";
-import { CONFIG, trackEvent } from "@/lib/config";
+import { BASE_PATH, CONFIG, trackEvent } from "@/lib/config";
 import { Icon } from "./Icons";
 
 const BIZ_TYPES = [
@@ -111,7 +111,7 @@ export function EnquiryForm({
       enquiry_type: etype,
       business_type: bizType,
     });
-    fetch("/api/submissions", {
+    fetch(`${BASE_PATH}/api/submissions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
