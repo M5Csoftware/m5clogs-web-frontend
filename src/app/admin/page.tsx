@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import { AdminDashboard } from "@/components/AdminDashboard";
-import { getAdminSession } from "@/lib/adminAuth";
-import { readAdminStore } from "@/lib/adminStore";
+import {
+  decodeJwtUsername,
+  getAdminToken,
+  getBackendUrl,
+} from "@/lib/adminAuth";
+import type { AdminStoreData } from "@/lib/adminStore";
 
 export const dynamic = "force-dynamic";
 
@@ -11,13 +15,30 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminPage() {
-  const session = await getAdminSession();
-  const initialData = session.authenticated ? readAdminStore() : null;
+  const token = await getAdminToken();
+  const username = decodeJwtUsername(token);
+  let initialAuthenticated = false;
+  let initialData: AdminStoreData | null = null;
+
+  if (token && username) {
+    try {
+      const res = await fetch(`${getBackendUrl()}/api/admin/data`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      if (res.ok) {
+        initialData = (await res.json()) as AdminStoreData;
+        initialAuthenticated = true;
+      }
+    } catch {
+      // Backend unreachable; fall back to login screen
+    }
+  }
 
   return (
     <AdminDashboard
-      initialAuthenticated={session.authenticated}
-      initialUsername={session.username}
+      initialAuthenticated={initialAuthenticated}
+      initialUsername={username}
       initialData={initialData}
     />
   );

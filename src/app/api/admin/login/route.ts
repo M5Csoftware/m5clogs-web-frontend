@@ -1,9 +1,5 @@
 import { NextResponse } from "next/server";
-import {
-  createSessionToken,
-  SESSION_COOKIE,
-  validateCredentials,
-} from "@/lib/adminAuth";
+import { getBackendUrl, SESSION_COOKIE } from "@/lib/adminAuth";
 
 export async function POST(req: Request) {
   try {
@@ -11,19 +7,32 @@ export async function POST(req: Request) {
       username?: string;
       password?: string;
     };
-    const username = (body.username || "").trim();
-    const password = body.password || "";
 
-    if (!validateCredentials(username, password)) {
+    const backendRes = await fetch(`${getBackendUrl()}/api/admin/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        username: (body.username || "").trim(),
+        password: body.password || "",
+      }),
+    });
+
+    const data = (await backendRes.json()) as {
+      ok?: boolean;
+      username?: string;
+      token?: string;
+      error?: string;
+    };
+
+    if (!backendRes.ok || !data.token) {
       return NextResponse.json(
-        { error: "Invalid username or password." },
-        { status: 401 }
+        { error: data.error || "Invalid username or password." },
+        { status: backendRes.status || 401 }
       );
     }
 
-    const token = createSessionToken(username);
-    const res = NextResponse.json({ ok: true, username });
-    res.cookies.set(SESSION_COOKIE, token, {
+    const res = NextResponse.json({ ok: true, username: data.username });
+    res.cookies.set(SESSION_COOKIE, data.token, {
       httpOnly: true,
       sameSite: "lax",
       path: "/",
@@ -32,6 +41,9 @@ export async function POST(req: Request) {
     });
     return res;
   } catch {
-    return NextResponse.json({ error: "Invalid request." }, { status: 400 });
+    return NextResponse.json(
+      { error: "Unable to reach backend server." },
+      { status: 502 }
+    );
   }
 }
