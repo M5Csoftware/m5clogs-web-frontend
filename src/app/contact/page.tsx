@@ -1,0 +1,84 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { ContactForm } from "@/components/ContactForm";
+import { PageHero, WhatsAppButton } from "@/components/SharedBlocks";
+import { CONFIG } from "@/lib/config";
+
+export const metadata: Metadata = {
+  title: "Contact M5C Logs.in",
+  description:
+    "Contact M5C Logs.in for wholesale, distribution and brand partnership enquiries.",
+  alternates: { canonical: "/contact" },
+};
+
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ topic?: string }>;
+}) {
+  const sp = await searchParams;
+
+  return (
+    <>
+      <PageHero
+        crumbs={[{ label: "Contact" }]}
+        currentPath="/contact"
+        title={
+          <>
+            Contact <em>us</em>
+          </>
+        }
+        lead="Business enquiries, brand partnerships or product questions. We'd love to hear from you."
+        hg="연락"
+        ctas={false}
+      />
+
+      <section className="pad-s">
+        <div className="wrap split">
+          <ContactForm defaultTopic={sp.topic} />
+
+          <aside>
+            <div className="side">
+              <h3 style={{ color: "#fff", font: "400 1.8rem/1.1 var(--serif)" }}>
+                Reach us directly
+              </h3>
+              <p>
+                <b style={{ color: "#fff" }}>Email</b>
+                <br />
+                {CONFIG.email ? (
+                  <a className="s" href={`mailto:${CONFIG.email}`}>
+                    {CONFIG.email}
+                  </a>
+                ) : (
+                  <span className="confirm">Email to confirm</span>
+                )}
+              </p>
+              <p>
+                <b style={{ color: "#fff" }}>Phone</b>
+                <br />
+                {CONFIG.phone || (
+                  <span className="confirm">Phone to confirm</span>
+                )}
+              </p>
+              <p>
+                <b style={{ color: "#fff" }}>Office</b>
+                <br />
+                {CONFIG.address || (
+                  <span className="confirm">Address, if available</span>
+                )}
+              </p>
+              <WhatsAppButton className="btn btn-jade">
+                Chat on WhatsApp
+              </WhatsAppButton>
+              <hr />
+              <p style={{ margin: "0 0 6px" }}>Business buyer?</p>
+              <Link className="s" href="/partnerships?go=form">
+                Use the business enquiry form →
+              </Link>
+            </div>
+          </aside>
+        </div>
+      </section>
+    </>
+  );
+}

@@ -1,9 +1,62 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { Jost, Noto_Sans_KR } from "next/font/google";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { MobileBar } from "@/components/MobileBar";
+import { PreviewBanner } from "@/components/PreviewBanner";
+import { RevealObserver } from "@/components/RevealObserver";
+import { CONFIG } from "@/lib/config";
 import "./globals.css";
 
+const jost = Jost({
+  subsets: ["latin"],
+  weight: ["300", "400", "500", "600", "700", "800"],
+  variable: "--font-jost",
+  display: "swap",
+});
+
+const notoSansKr = Noto_Sans_KR({
+  subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  variable: "--font-noto-kr",
+  display: "swap",
+});
+
+const faviconSvg =
+  "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23EA1B40'/%3E%3Ctext x='32' y='41' text-anchor='middle' font-family='Arial' font-weight='900' font-size='20' fill='white'%3EM5C%3C/text%3E%3C/svg%3E";
+
+export const viewport: Viewport = {
+  themeColor: "#111111",
+};
+
 export const metadata: Metadata = {
-  title: "M5C Logs",
-  description: "M5C Logs",
+  metadataBase: new URL(CONFIG.siteUrl),
+  title:
+    "Korean Skincare & Food Importer and Distributor in India | M5C Logs.in",
+  description:
+    "M5C Logs.in imports Korean skincare, beauty, food and beverages into India and supplies retailers, wholesalers, distributors and e-commerce sellers.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    title: "M5C Logs.in — Korea to India",
+    description:
+      "Korean skincare, beauty, food and beverages, sourced in Korea and distributed across India.",
+  },
+  icons: {
+    icon: faviconSvg,
+  },
+};
+
+const orgJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "M5C Logs.in",
+  url: "https://www.m5clogs.in/",
+  description:
+    "Importer and distributor of Korean skincare, beauty, food and beverage products in India.",
+  areaServed: "IN",
 };
 
 export default function RootLayout({
@@ -12,8 +65,35 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
-      <body className="antialiased">{children}</body>
+    <html
+      lang="en-IN"
+      className={`${jost.variable} ${notoSansKr.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: 'document.documentElement.classList.add("js");',
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(orgJsonLd) }}
+        />
+      </head>
+      <body>
+        <a className="skip" href="#app">
+          Skip to content
+        </a>
+        <Header />
+        <main id="app" tabIndex={-1}>
+          {children}
+        </main>
+        <Footer />
+        <MobileBar />
+        <PreviewBanner />
+        <RevealObserver />
+      </body>
     </html>
   );
 }
