@@ -76,7 +76,7 @@ const RAW_POSTS: Post[] = [
     body: `<p>Choosing the right import partner protects your shelves, your margins and your customers. These questions apply whether you're a beauty retailer, a supermarket or an online seller.</p>
 <h2>The questions</h2><ol><li><b>Where do the products come from?</b> Ask how and from whom the importer sources in Korea.</li><li><b>How much shelf life will I receive?</b> Ask for a minimum remaining shelf life on delivery.</li><li><b>What are the minimum order quantities and pricing tiers?</b></li><li><b>What are the lead times?</b> How long it takes from order to delivery.</li><li><b>Can I mix products in one order?</b></li><li><b>How are damages and returns handled?</b></li><li><b>Who is my point of contact?</b> One person who follows your order from Korea to your door.</li></ol>
 <h2>Red flags</h2><ul><li>No clear answer on where products are sourced</li><li>Prices far below other suppliers with no explanation</li><li>Unwillingness to share invoices or order details</li></ul>
-<p>At M5C Logs we're happy to answer each of these. <a href="/partnerships?go=form">Start a business enquiry</a>.</p>`,
+<p>At M5C Logs we're happy to answer each of these. <a href="/korea/partnerships?go=form">Start a business enquiry</a>.</p>`,
     sources: [],
   },
   {
@@ -91,7 +91,7 @@ const RAW_POSTS: Post[] = [
     body: `<p>Korean entertainment has introduced a generation of Indian viewers to Korean food, beauty and lifestyle. Retailers are seeing that curiosity turn into repeat purchases.</p>
 <h2>What's driving demand</h2><ul><li><b>Culture:</b> K-dramas and K-pop put Korean products on screen</li><li><b>Social media:</b> creators review sunscreens, serums and ramyeon challenges</li><li><b>Product fit:</b> lightweight skincare suits humid climates; spicy flavours suit Indian palates</li><li><b>Brand investment:</b> Korean food companies have been launching products for Indian consumers, such as Nongshim's online-exclusive Shin Ramyun variant</li></ul>
 <h2>What it means for retailers</h2><p>Shoppers increasingly know what they're looking for. Range credibility and reliable availability matter more than novelty.</p>
-<h2>Where M5C Logs fits</h2><p>We connect Korean manufacturers with Indian retailers, wholesalers and distributors, so shoppers can find Korean products through stores they already trust. <a href="/partnerships">See partnership options</a>.</p>`,
+<h2>Where M5C Logs fits</h2><p>We connect Korean manufacturers with Indian retailers, wholesalers and distributors, so shoppers can find Korean products through stores they already trust. <a href="/korea/partnerships">See partnership options</a>.</p>`,
     sources: [
       [
         "The Tribune: Nongshim's India launch",

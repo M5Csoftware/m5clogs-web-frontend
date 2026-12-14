@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CONFIG, getWhatsAppHref, trackEvent } from "@/lib/config";
+import { BASE_PATH, CONFIG, getWhatsAppHref, trackEvent } from "@/lib/config";
 import { POSTS } from "@/lib/insights";
 import { BrandLogo, Icon } from "./Icons";
 
@@ -28,7 +28,7 @@ export function Footer() {
       return;
     }
     trackEvent("newsletter_signup");
-    fetch("/api/submissions", {
+    fetch(`${BASE_PATH}/api/submissions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

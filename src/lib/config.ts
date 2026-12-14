@@ -7,6 +7,8 @@ export interface Brand {
   featured: string[];
 }
 
+export const BASE_PATH = "/korea";
+
 export const CONFIG = {
   siteUrl: "https://www.m5clogs.in",
   whatsapp: null as string | null, // e.g. "919800000000" — WhatsApp buttons go to Contact until set

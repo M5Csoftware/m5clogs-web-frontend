@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { trackEvent } from "@/lib/config";
+import { BASE_PATH, trackEvent } from "@/lib/config";
 
 export function AvailabilityForm() {
   const [name, setName] = useState("");
@@ -32,7 +32,7 @@ export function AvailabilityForm() {
       return;
     }
     trackEvent("form_submit", { form: "availability" });
-    fetch("/api/submissions", {
+    fetch(`${BASE_PATH}/api/submissions`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({

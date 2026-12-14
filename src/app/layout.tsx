@@ -5,7 +5,7 @@ import { Header } from "@/components/Header";
 import { MobileBar } from "@/components/MobileBar";
 import { PreviewBanner } from "@/components/PreviewBanner";
 import { RevealObserver } from "@/components/RevealObserver";
-import { CONFIG } from "@/lib/config";
+import { BASE_PATH, CONFIG } from "@/lib/config";
 import "./globals.css";
 
 const jost = Jost({
@@ -30,7 +30,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL(CONFIG.siteUrl),
+  metadataBase: new URL(`${CONFIG.siteUrl}${BASE_PATH}`),
   title:
     "Korean Skincare & Food Importer and Distributor in India | M5C Logs.in",
   description:
