@@ -14,7 +14,7 @@ export default function FooterSection() {
   const [newsEmail, setNewsEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
 
-  if (pathname?.startsWith("/admin")) {
+  if (pathname === "/" || pathname?.startsWith("/admin")) {
     return null;
   }
 

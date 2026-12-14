@@ -42,7 +42,7 @@ export default function HeaderNav() {
     }
   }, [mobileMenuOpen]);
 
-  if (pathname?.startsWith("/admin")) {
+  if (pathname === "/" || pathname?.startsWith("/admin")) {
     return null;
   }
 
