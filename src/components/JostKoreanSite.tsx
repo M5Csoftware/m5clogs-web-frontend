@@ -15,7 +15,8 @@ export default function JostKoreanSite() {
     initialized.current = true;
     document.documentElement.classList.add("js");
     try {
-      const fn = new Function(SCRIPT_CODE);
+      const cleanScript = SCRIPT_CODE.replace(/^\s*<script[^>]*>/i, "").replace(/<\/script>\s*$/i, "");
+      const fn = new Function(cleanScript);
       fn();
     } catch (err) {
       console.error("JostKoreanSite init error:", err);
