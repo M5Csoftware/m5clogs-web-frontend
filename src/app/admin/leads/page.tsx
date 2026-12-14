@@ -15,6 +15,7 @@ import {
   deletePartnershipLead,
   deleteNewsletterLead,
   saveContactLead,
+  syncLeadsFromServer,
 } from "@/lib/leadsStore";
 
 export default function AdminLeadsPage() {
@@ -41,6 +42,7 @@ export default function AdminLeadsPage() {
 
   useEffect(() => {
     refreshLeads();
+    void syncLeadsFromServer();
     const handleStorageChange = () => refreshLeads();
     window.addEventListener("m5c_leads_updated", handleStorageChange);
     window.addEventListener("storage", handleStorageChange);

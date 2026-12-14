@@ -1,5 +1,7 @@
 "use client";
 
+import { apiFetch } from "./api";
+
 export type ProductCategory = "skincare-beauty" | "food-beverages";
 export type ProductStockStatus = "in_stock" | "low_stock" | "pre_order" | "out_of_stock";
 export type ComplianceStatus =
@@ -525,6 +527,12 @@ export function addProduct(data: Omit<Product, "id" | "updatedAt">): Product {
 
   const updated = [newProduct, ...products];
   saveProducts(updated);
+  if (typeof window !== "undefined") {
+    void apiFetch("/api/products", {
+      method: "POST",
+      body: JSON.stringify(newProduct),
+    });
+  }
   return newProduct;
 }
 
@@ -553,6 +561,12 @@ export function updateProduct(id: string, updates: Partial<Product>): Product | 
 
   products[idx] = updatedProduct;
   saveProducts(products);
+  if (typeof window !== "undefined") {
+    void apiFetch(`/api/products/${id}`, {
+      method: "PUT",
+      body: JSON.stringify(updatedProduct),
+    });
+  }
   return updatedProduct;
 }
 
@@ -562,6 +576,11 @@ export function deleteProduct(id: string): boolean {
   const filtered = products.filter((p) => p.id !== id);
   if (filtered.length === products.length) return false;
   saveProducts(filtered);
+  if (typeof window !== "undefined") {
+    void apiFetch(`/api/products/${id}`, {
+      method: "DELETE",
+    });
+  }
   return true;
 }
 

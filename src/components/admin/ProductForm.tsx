@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { toast } from "react-toastify";
 import {
   Product,
   ProductCategory,
@@ -77,14 +78,13 @@ export default function ProductForm({ productId }: ProductFormProps) {
   }, [productId]);
 
   const showToast = (msg: string) => {
-    setFeedbackMsg(msg);
-    setTimeout(() => setFeedbackMsg(null), 3500);
+    toast.success(msg);
   };
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name.trim() || !formData.brand.trim()) {
-      alert("Product name and Brand are required.");
+      toast.error("Product name and Brand are required.");
       return;
     }
 

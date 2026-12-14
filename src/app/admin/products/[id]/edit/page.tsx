@@ -1,13 +1,9 @@
 "use client";
 
-import { use } from "react";
+import { useParams } from "next/navigation";
 import ProductForm from "@/components/admin/ProductForm";
 
-export default function EditProductPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = use(params);
-  return <ProductForm productId={id} />;
+export default function EditProductPage() {
+  const params = useParams<{ id: string }>();
+  return <ProductForm productId={params?.id} />;
 }

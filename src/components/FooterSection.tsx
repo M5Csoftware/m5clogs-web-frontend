@@ -7,6 +7,7 @@ import KoreanLogo from "./KoreanLogo";
 import { Icon } from "./ArtSvg";
 import { POSTS, CONFIG } from "@/data/koreanLogisticsData";
 import { saveNewsletterLead } from "@/lib/leadsStore";
+import { toast } from "react-toastify";
 
 export default function FooterSection() {
   const pathname = usePathname();
@@ -23,6 +24,9 @@ export default function FooterSection() {
       saveNewsletterLead(newsEmail, "Website Footer");
       setSubscribed(true);
       setNewsEmail("");
+      toast.success("Subscribed to M5 Clogs updates!");
+    } else {
+      toast.error("Please enter a valid email address.");
     }
   };
 
