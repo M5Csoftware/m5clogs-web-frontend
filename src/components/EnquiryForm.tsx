@@ -139,7 +139,7 @@ export function EnquiryForm({
           <h3>Thank you, {name}.</h3>
           <p style={{ margin: 0 }}>
             Your {typeLabel} enquiry for {company} has been received. We&apos;ll
-            reply within {CONFIG.responseTime}.
+            reply {CONFIG.responseTime}.
           </p>
         </div>
       </div>
@@ -163,7 +163,7 @@ export function EnquiryForm({
         {compact ? "Wholesale enquiry" : "Business enquiry"}
       </h3>
       <p className="muted" style={{ fontSize: ".92rem" }}>
-        We reply within {CONFIG.responseTime}.
+        We reply {CONFIG.responseTime}.
       </p>
 
       <div className="fs">

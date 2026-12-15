@@ -121,7 +121,7 @@ export function Header() {
     <>
       <header className={`hdr${scrolled ? " sc" : ""}`} id="hdr">
         <div className="bar">
-          <Link className="logo" href="/" aria-label="M5C Logs.in home">
+          <Link className="logo" href="/" aria-label="M5C Logistics home">
             <BrandLogo />
           </Link>
 
@@ -256,7 +256,7 @@ export function Header() {
             <Link
               className="logo"
               href="/"
-              style={{ color: "#fff" }}
+              style={{ color: "var(--ink)" }}
               onClick={() => setMobileOpen(false)}
             >
               <BrandLogo />
@@ -305,13 +305,6 @@ export function Header() {
             onClick={() => setMobileOpen(false)}
           >
             Wholesale catalogue
-          </Link>
-          <Link
-            className="btn btn-ow"
-            href="/where-to-buy"
-            onClick={() => setMobileOpen(false)}
-          >
-            Where to buy
           </Link>
         </div>
       </div>

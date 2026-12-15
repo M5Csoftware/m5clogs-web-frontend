@@ -15,7 +15,7 @@ export const CONFIG = {
   email: null as string | null,
   phone: null as string | null,
   address: null as string | null,
-  responseTime: "1 business day", // [confirm]
+  responseTime: "as soon as possible",
   directToConsumer: false, // set true once direct consumer sales are confirmed
 };
 

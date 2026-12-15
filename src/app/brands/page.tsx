@@ -5,18 +5,13 @@ import { BrandWall, PageHero } from "@/components/SharedBlocks";
 import type { IconKey } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Korean Brands in India | M5C Logs.in",
+  title: "Korean Brands in India | M5C Logistics",
   description:
-    "The Korean skincare, beauty and food brands M5C Logs.in represents in India.",
+    "The Korean skincare, beauty and food brands M5C Logistics represents in India.",
   alternates: { canonical: "/brands" },
 };
 
 const BRAND_INCLUDES: [IconKey, string, string][] = [
-  [
-    "globe",
-    "Brand story",
-    "Who they are and where in Korea they make their products.",
-  ],
   [
     "box",
     "Categories",
@@ -69,7 +64,7 @@ export default function BrandsPage() {
           <BrandWall />
 
           <h2 style={{ marginTop: "80px" }}>What each brand page will include</h2>
-          <div className="grid4" style={{ marginTop: "30px" }}>
+          <div className="grid3" style={{ marginTop: "30px" }}>
             {BRAND_INCLUDES.map(([ic, title, desc], i) => (
               <div
                 key={title}
@@ -117,7 +112,7 @@ export default function BrandsPage() {
                   >
                     Korean manufacturers <span className="kr">제조사</span>
                   </span>
-                  <h2 style={{ color: "#fff", margin: 0 }}>
+                  <h2 style={{ color: "var(--ink)", margin: 0 }}>
                     Bring your brand to India.
                   </h2>
                   <p style={{ marginTop: "12px" }}>

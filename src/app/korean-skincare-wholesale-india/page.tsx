@@ -10,7 +10,7 @@ import {
 import { CATS } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Korean Skincare Wholesale Supplier in India | M5C Logs.in",
+  title: "Korean Skincare Wholesale Supplier in India | M5C Logistics",
   description:
     "Wholesale Korean skincare and beauty products for retailers, pharmacies, salons and online sellers in India.",
   alternates: { canonical: "/korean-skincare-wholesale-india" },
@@ -33,17 +33,15 @@ const FAQS: FaqItem[] = [
   },
   {
     q: "What are your minimum order quantities?",
-    a: <span className="confirm">MOQs to confirm.</span>,
-    plainA: "MOQs to confirm.",
+    a: "MOQs depend on the brand and category. Share your store type and we'll send our starter list.",
+    plainA:
+      "MOQs depend on the brand and category. Share your store type and we'll send our starter list.",
   },
   {
     q: "Do you offer marketing support?",
-    a: (
-      <span className="confirm">
-        Shelf talkers, samples and training to confirm.
-      </span>
-    ),
-    plainA: "Shelf talkers, samples and training to confirm.",
+    a: "Shelf talkers, samples and product training are available on request for retail partners.",
+    plainA:
+      "Shelf talkers, samples and product training are available on request for retail partners.",
   },
 ];
 
@@ -99,26 +97,15 @@ export default function KoreanSkincareWholesalePage() {
               </li>
               <li>
                 <b>Receive catalogue and pricing</b>
-                <span>
-                  Trade prices, MOQs and lead times{" "}
-                  <span className="confirm">[confirm]</span>.
-                </span>
+                <span>Trade prices, MOQs and lead times.</span>
               </li>
               <li>
                 <b>Confirm your order</b>
-                <span>
-                  Payment terms <span className="confirm">[confirm]</span>.
-                </span>
+                <span>Payment terms.</span>
               </li>
               <li>
                 <b>Delivery</b>
-                <span>
-                  To your store or warehouse{" "}
-                  <span className="confirm">
-                    [delivery coverage to confirm]
-                  </span>
-                  .
-                </span>
+                <span>To your store or warehouse.</span>
               </li>
             </ol>
 

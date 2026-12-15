@@ -16,13 +16,13 @@ export async function generateMetadata({
   if (sp.category) {
     const label = getBcatLabel(sp.category);
     return {
-      title: `${label} | M5C Logs.in Insights`,
+      title: `${label} | M5C Logistics Insights`,
       description: `Articles on ${label.toLowerCase()} for businesses in India.`,
       alternates: { canonical: `/insights?category=${sp.category}` },
     };
   }
   return {
-    title: "Insights: Korean Products in India | M5C Logs.in",
+    title: "Insights: Korean Products in India | M5C Logistics",
     description:
       "Articles on Korean skincare trends, Korean food and market insights for India.",
     alternates: { canonical: "/insights" },

@@ -4,26 +4,8 @@ import { useEffect, useRef } from "react";
 
 const ROWS_WORDS: [string, string][][] = [
   [
-    ["서울", "Seoul"],
     ["부산항", "Busan Port"],
     ["인천항", "Incheon Port"],
-    ["광양항", "Gwangyang Port"],
-    ["평택항", "Pyeongtaek Port"],
-    ["울산항", "Ulsan Port"],
-  ],
-  [
-    ["인천공항", "Incheon Airport · ICN"],
-    ["김포공항", "Gimpo Airport · GMP"],
-    ["김해공항", "Gimhae Airport · PUS"],
-    ["청주공항", "Cheongju Airport · CJJ"],
-  ],
-  [
-    ["나바셰바항", "Nhava Sheva · JNPT"],
-    ["문드라항", "Mundra Port"],
-    ["첸나이항", "Chennai Port"],
-    ["델리공항", "Delhi Airport · DEL"],
-    ["뭄바이공항", "Mumbai Airport · BOM"],
-    ["벵갈루루공항", "Bengaluru Airport · BLR"],
   ],
   [
     ["수입", "Import"],
@@ -34,6 +16,18 @@ const ROWS_WORDS: [string, string][][] = [
     ["소싱", "Sourcing"],
     ["라면", "Ramyeon"],
     ["스킨케어", "Skincare"],
+  ],
+  [
+    ["나바셰바항", "Nhava Sheva · JNPT"],
+    ["문드라항", "Mundra Port"],
+    ["첸나이항", "Chennai Port"],
+    ["델리공항", "Delhi Airport · DEL"],
+    ["뭄바이공항", "Mumbai Airport · BOM"],
+    ["벵갈루루공항", "Bengaluru Airport · BLR"],
+  ],
+  [
+    ["인천공항", "Incheon Airport · ICN"],
+    ["김포공항", "Gimpo Airport · GMP"],
   ],
 ];
 

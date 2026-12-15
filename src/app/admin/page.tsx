@@ -10,7 +10,7 @@ import type { AdminStoreData } from "@/lib/adminStore";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Admin Panel | M5C Logs.in",
+  title: "Admin Panel | M5C Logistics",
   robots: { index: false, follow: false },
 };
 

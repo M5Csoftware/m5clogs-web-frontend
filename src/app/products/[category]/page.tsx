@@ -25,7 +25,7 @@ export async function generateMetadata({
   const { category } = await params;
   if (category === "skincare-beauty") {
     return {
-      title: "Korean Skincare & Beauty Products in India | M5C Logs.in",
+      title: "Korean Skincare & Beauty Products in India | M5C Logistics",
       description:
         "Korean cleansers, toners, serums, moisturisers, sunscreens, sheet masks and personal care, imported for Indian retailers and salons.",
       alternates: { canonical: "/products/skincare-beauty" },
@@ -33,13 +33,13 @@ export async function generateMetadata({
   }
   if (category === "food-beverages") {
     return {
-      title: "Korean Food, Snacks & Beverages in India | M5C Logs.in",
+      title: "Korean Food, Snacks & Beverages in India | M5C Logistics",
       description:
         "Korean ramyeon, snacks, sauces, seaweed, drinks and ready-to-eat products, imported for Indian retailers and distributors.",
       alternates: { canonical: "/products/food-beverages" },
     };
   }
-  return { title: "Page not found | M5C Logs.in" };
+  return { title: "Page not found | M5C Logistics" };
 }
 
 export default async function CategoryPage({
@@ -66,16 +66,8 @@ export default async function CategoryPage({
         },
         {
           q: "Can I order small quantities to test?",
-          a: (
-            <>
-              <span className="confirm">
-                Minimum order quantities to confirm.
-              </span>{" "}
-              Tell us your store type and we&apos;ll suggest a starter range.
-            </>
-          ),
-          plainA:
-            "Minimum order quantities to confirm. Tell us your store type and we'll suggest a starter range.",
+          a: "Tell us your store type and we'll suggest a starter range.",
+          plainA: "Tell us your store type and we'll suggest a starter range.",
         },
         {
           q: "Do you supply salons and skincare clinics?",
@@ -99,12 +91,9 @@ export default async function CategoryPage({
         },
         {
           q: "What shelf life will I receive?",
-          a: (
-            <span className="confirm">
-              Minimum shelf life on delivery to confirm.
-            </span>
-          ),
-          plainA: "Minimum shelf life on delivery to confirm.",
+          a: "We share minimum remaining shelf life details with your quote and order confirmation.",
+          plainA:
+            "We share minimum remaining shelf life details with your quote and order confirmation.",
         },
       ];
 
@@ -156,9 +145,7 @@ export default async function CategoryPage({
                     ))}
                   </div>
                   <p className="muted" style={{ fontSize: ".9rem" }}>
-                    Products and brands in this range{" "}
-                    <span className="confirm">[to confirm]</span>. We list only
-                    products M5C Logs imports or plans to offer.
+                    We list only products M5C Logs imports or plans to offer.
                   </p>
                   <div className="ctas">
                     <Link
@@ -166,9 +153,6 @@ export default async function CategoryPage({
                       href={`/partnerships?type=pricing&go=form&cat=${encodeURIComponent(s.name)}`}
                     >
                       Request pricing
-                    </Link>
-                    <Link className="tl" href="/where-to-buy">
-                      Where to buy <Icon name="arrow" />
                     </Link>
                   </div>
                 </div>
@@ -183,7 +167,7 @@ export default async function CategoryPage({
 
           <aside>
             <div className="side">
-              <h3 style={{ color: "#fff", font: "400 1.8rem/1.1 var(--serif)" }}>
+              <h3 style={{ color: "var(--ink)", font: "400 1.8rem/1.1 var(--serif)" }}>
                 Stock {isB ? "Korean beauty" : "Korean food"}
               </h3>
               <p>

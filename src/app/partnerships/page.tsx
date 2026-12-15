@@ -6,7 +6,7 @@ import { PageHero, WhatsAppButton } from "@/components/SharedBlocks";
 import { ENQ_TYPES, type IconKey } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Korean Products Distributor Partnerships India | M5C Logs.in",
+  title: "Korean Products Distributor Partnerships India | M5C Logistics",
   description:
     "Wholesale catalogues, distribution partnerships, bulk orders and brand partnerships for Korean products in India.",
   alternates: { canonical: "/partnerships" },
@@ -28,12 +28,7 @@ const GROUPS: {
     icon: "truck",
     title: "Wholesale & distribution",
     who: "Wholesalers and distributors",
-    desc: (
-      <>
-        Regional or category partnerships with trade pricing{" "}
-        <span className="confirm">[terms to confirm]</span>.
-      </>
-    ),
+    desc: "Regional or category partnerships with trade pricing.",
   },
   {
     icon: "star",
@@ -141,10 +136,7 @@ export default async function PartnershipsPage({
               </li>
               <li>
                 <b>We agree terms</b>
-                <span>
-                  Order sizes, delivery and support{" "}
-                  <span className="confirm">[confirm]</span>.
-                </span>
+                <span>Order sizes, delivery and support.</span>
               </li>
             </ol>
 

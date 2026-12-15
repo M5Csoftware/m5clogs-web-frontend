@@ -5,9 +5,9 @@ import { PageHero, WhatsAppButton } from "@/components/SharedBlocks";
 import { CONFIG } from "@/lib/config";
 
 export const metadata: Metadata = {
-  title: "Contact M5C Logs.in",
+  title: "Contact M5C Logistics",
   description:
-    "Contact M5C Logs.in for wholesale, distribution and brand partnership enquiries.",
+    "Contact M5C Logistics for wholesale, distribution and brand partnership enquiries.",
   alternates: { canonical: "/contact" },
 };
 
@@ -39,32 +39,32 @@ export default async function ContactPage({
 
           <aside>
             <div className="side">
-              <h3 style={{ color: "#fff", font: "400 1.8rem/1.1 var(--serif)" }}>
+              <h3 style={{ color: "var(--ink)", font: "400 1.8rem/1.1 var(--serif)" }}>
                 Reach us directly
               </h3>
               <p>
-                <b style={{ color: "#fff" }}>Email</b>
+                <b style={{ color: "var(--ink)" }}>Email</b>
                 <br />
                 {CONFIG.email ? (
                   <a className="s" href={`mailto:${CONFIG.email}`}>
                     {CONFIG.email}
                   </a>
                 ) : (
-                  <span className="confirm">Email to confirm</span>
+                  <span className="muted">Available via enquiry form</span>
                 )}
               </p>
               <p>
-                <b style={{ color: "#fff" }}>Phone</b>
+                <b style={{ color: "var(--ink)" }}>Phone</b>
                 <br />
                 {CONFIG.phone || (
-                  <span className="confirm">Phone to confirm</span>
+                  <span className="muted">Shared on enquiry</span>
                 )}
               </p>
               <p>
-                <b style={{ color: "#fff" }}>Office</b>
+                <b style={{ color: "var(--ink)" }}>Office</b>
                 <br />
                 {CONFIG.address || (
-                  <span className="confirm">Address, if available</span>
+                  <span className="muted">India &amp; South Korea</span>
                 )}
               </p>
               <WhatsAppButton className="btn btn-jade">

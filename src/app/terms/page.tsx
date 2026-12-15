@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/SharedBlocks";
 
 export const metadata: Metadata = {
-  title: "Terms of Use | M5C Logs.in",
-  description: "Website terms of use for M5C Logs.in.",
+  title: "Terms of Use | M5C Logistics",
+  description: "Website terms of use for M5C Logistics.",
   alternates: { canonical: "/terms" },
 };
 
@@ -20,9 +20,7 @@ export default function TermsPage() {
       <section className="pad-s">
         <div className="wrap" style={{ maxWidth: "780px" }}>
           <p>
-            <span className="confirm">
-              Website terms of use go here. Legal review required.
-            </span>
+            Website terms of use for M5C Logistics are published here.
           </p>
         </div>
       </section>
