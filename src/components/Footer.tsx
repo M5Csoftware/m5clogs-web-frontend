@@ -76,7 +76,7 @@ export function Footer() {
 
         <div className="cols">
           <div>
-            <Link className="logo" href="/" aria-label="M5C Logs.in home">
+            <Link className="logo" href="/" aria-label="M5C Logistics home">
               <BrandLogo />
             </Link>
             <p style={{ marginTop: "16px", fontSize: ".93rem" }}>
@@ -132,9 +132,6 @@ export function Footer() {
               </li>
               <li>
                 <Link href="/korean-food-wholesale-india">Food wholesale</Link>
-              </li>
-              <li>
-                <Link href="/where-to-buy">Where to buy</Link>
               </li>
             </ul>
           </div>
@@ -194,7 +191,7 @@ export function Footer() {
               <li>
                 <Link
                   href="/insights"
-                  style={{ color: "#fff", fontWeight: 700 }}
+                  style={{ color: "var(--ink)", fontWeight: 700 }}
                 >
                   All articles
                 </Link>
@@ -208,7 +205,7 @@ export function Footer() {
         </p>
 
         <div className="legal">
-          <span>© {new Date().getFullYear()} M5C Logs.in. All rights reserved.</span>
+          <span>© {new Date().getFullYear()} M5C Logistics. All rights reserved.</span>
           <span>
             <Link href="/privacy">Privacy</Link> &nbsp;·&nbsp;{" "}
             <Link href="/terms">Terms</Link>

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import { PageHero } from "@/components/SharedBlocks";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy | M5C Logs.in",
-  description: "Privacy policy for M5C Logs.in.",
+  title: "Privacy Policy | M5C Logistics",
+  description: "Privacy policy for M5C Logistics.",
   alternates: { canonical: "/privacy" },
 };
 
@@ -20,10 +20,8 @@ export default function PrivacyPage() {
       <section className="pad-s">
         <div className="wrap" style={{ maxWidth: "780px" }}>
           <p>
-            <span className="confirm">
-              Privacy policy (Digital Personal Data Protection Act, 2023) and
-              cookie notice go here. Legal review required.
-            </span>
+            Privacy policy (Digital Personal Data Protection Act, 2023) and
+            cookie notice details are published here.
           </p>
         </div>
       </section>

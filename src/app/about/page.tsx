@@ -3,9 +3,9 @@ import Link from "next/link";
 import { CtaBand, PageHero } from "@/components/SharedBlocks";
 
 export const metadata: Metadata = {
-  title: "About M5C Logs.in | Korea to India",
+  title: "About M5C Logistics | Korea to India",
   description:
-    "M5C Logs.in connects Korean manufacturers and brands with Indian businesses and shoppers.",
+    "M5C Logistics connects Korean manufacturers and brands with Indian businesses and shoppers.",
   alternates: { canonical: "/about" },
 };
 
@@ -17,7 +17,7 @@ export default function AboutPage() {
         currentPath="/about"
         title={
           <>
-            About <em>M5C Logs.in</em>
+            About <em>M5C Logistics</em>
           </>
         }
         lead="A Korea-to-India sourcing, import and export business, connecting Korean manufacturers and brands with Indian businesses and shoppers."
@@ -30,7 +30,7 @@ export default function AboutPage() {
           <div className="prose">
             <h2>Who we are</h2>
             <p>
-              M5C Logs.in sources, procures and imports Korean skincare, beauty,
+              M5C Logistics sources, procures and imports Korean skincare, beauty,
               food and beverages into India, and handles exports from India. We
               work with suppliers in South Korea and with retailers,
               wholesalers, distributors and online sellers across India.
@@ -63,20 +63,14 @@ export default function AboutPage() {
               transactions.{" "}
               <Link href="/partnerships">See partnership options</Link>.
             </p>
-            <div className="note">
-              <span className="confirm">
-                Founding year, team, office and company history to be supplied
-                by M5C Logs.
-              </span>
-            </div>
           </div>
 
           <aside>
             <div className="side">
-              <h3 style={{ color: "#fff", font: "400 1.8rem/1.1 var(--serif)" }}>
+              <h3 style={{ color: "var(--ink)", font: "400 1.8rem/1.1 var(--serif)" }}>
                 At a glance
               </h3>
-              <ul className="ticks" style={{ color: "#E5E7EB" }}>
+              <ul className="ticks" style={{ color: "var(--ink)" }}>
                 <li>Origin: South Korea</li>
                 <li>Market: India</li>
                 <li>Skincare, beauty, food and beverages</li>

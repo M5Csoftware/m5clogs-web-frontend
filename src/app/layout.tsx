@@ -32,15 +32,15 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(`${CONFIG.siteUrl}${BASE_PATH}`),
   title:
-    "Korean Skincare & Food Importer and Distributor in India | M5C Logs.in",
+    "Korean Skincare & Food Importer and Distributor in India | M5C Logistics",
   description:
-    "M5C Logs.in imports Korean skincare, beauty, food and beverages into India and supplies retailers, wholesalers, distributors and e-commerce sellers.",
+    "M5C Logistics imports Korean skincare, beauty, food and beverages into India and supplies retailers, wholesalers, distributors and e-commerce sellers.",
   alternates: {
     canonical: "/",
   },
   openGraph: {
     type: "website",
-    title: "M5C Logs.in — Korea to India",
+    title: "M5C Logistics — Korea to India",
     description:
       "Korean skincare, beauty, food and beverages, sourced in Korea and distributed across India.",
   },
@@ -52,7 +52,7 @@ export const metadata: Metadata = {
 const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: "M5C Logs.in",
+  name: "M5C Logistics",
   url: "https://www.m5clogs.in/",
   description:
     "Importer and distributor of Korean skincare, beauty, food and beverage products in India.",

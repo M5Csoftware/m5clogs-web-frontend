@@ -5,9 +5,9 @@ import { CtaBand, PageHero } from "@/components/SharedBlocks";
 import { CAPABILITIES, PROCESS } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Korea to India Import & Export | M5C Logs.in",
+  title: "Korea to India Import & Export | M5C Logistics",
   description:
-    "How M5C Logs.in sources, procures and imports Korean products into India, and exports from India.",
+    "How M5C Logistics sources, procures and imports Korean products into India, and exports from India.",
   alternates: { canonical: "/import-distribution" },
 };
 
@@ -29,11 +29,6 @@ export default function ImportDistributionPage() {
       <section className="pad-s">
         <div className="wrap split">
           <div>
-            <p className="muted" style={{ fontSize: ".92rem" }}>
-              Capabilities marked <span className="confirm">[confirm]</span> are
-              being finalised and will be verified before launch.
-            </p>
-
             {CAPABILITIES.map((cap, i) => (
               <div
                 key={cap.title}
@@ -61,15 +56,7 @@ export default function ImportDistributionPage() {
                 <div>
                   <span className="k">0{i + 1}</span>
                   <h2 style={{ fontSize: "2rem" }}>{cap.title}</h2>
-                  <p style={{ margin: 0 }}>
-                    {cap.desc}
-                    {cap.confirm ? (
-                      <>
-                        {" "}
-                        <span className="confirm">[confirm]</span>.
-                      </>
-                    ) : null}
-                  </p>
+                  <p style={{ margin: 0 }}>{cap.desc}</p>
                 </div>
               </div>
             ))}
@@ -93,15 +80,7 @@ export default function ImportDistributionPage() {
                       {stage.where}
                     </span>
                   </b>
-                  <span>
-                    {stage.desc}
-                    {stage.confirm ? (
-                      <>
-                        {" "}
-                        <span className="confirm">[confirm]</span>.
-                      </>
-                    ) : null}
-                  </span>
+                  <span>{stage.desc}</span>
                 </li>
               ))}
             </ol>
@@ -109,7 +88,7 @@ export default function ImportDistributionPage() {
 
           <aside>
             <div className="side">
-              <h3 style={{ color: "#fff", font: "400 1.8rem/1.1 var(--serif)" }}>
+              <h3 style={{ color: "var(--ink)", font: "400 1.8rem/1.1 var(--serif)" }}>
                 Start an order
               </h3>
               <p>

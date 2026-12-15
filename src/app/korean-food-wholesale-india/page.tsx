@@ -10,9 +10,9 @@ import {
 import { CATS } from "@/lib/catalog";
 
 export const metadata: Metadata = {
-  title: "Korean Food & Snacks Wholesale Supplier in India | M5C Logs.in",
+  title: "Korean Food & Snacks Wholesale Supplier in India | M5C Logistics",
   description:
-    "Wholesale Korean ramyeon, snacks, sauces, seaweed and drinks for supermarkets, food retailers and distributors in India.",
+    "Wholesale Korean ramyeon, snacks, sauces, seaweed, drinks and frozen specialty foods for supermarkets, food retailers and distributors in India.",
   alternates: { canonical: "/korean-food-wholesale-india" },
 };
 
@@ -33,13 +33,15 @@ const FAQS: FaqItem[] = [
   },
   {
     q: "What are your minimum order quantities?",
-    a: <span className="confirm">MOQs to confirm.</span>,
-    plainA: "MOQs to confirm.",
+    a: "MOQs depend on the product and pack format. Tell us what you're looking for and we'll share options.",
+    plainA:
+      "MOQs depend on the product and pack format. Tell us what you're looking for and we'll share options.",
   },
   {
     q: "Can I mix products in one order?",
-    a: <span className="confirm">Mixed-carton ordering to confirm.</span>,
-    plainA: "Mixed-carton ordering to confirm.",
+    a: "Mixed-carton and multi-SKU orders can be arranged depending on the range.",
+    plainA:
+      "Mixed-carton and multi-SKU orders can be arranged depending on the range.",
   },
 ];
 
@@ -56,7 +58,7 @@ export default function KoreanFoodWholesalePage() {
         ]}
         currentPath="/korean-food-wholesale-india"
         title="Korean food & snacks wholesale in India"
-        lead="Supply of Korean ramyeon, snacks, sauces, seaweed and drinks for Indian businesses, sourced and imported from Korea."
+        lead="Supply of Korean ramyeon, snacks, sauces, seaweed, drinks and frozen specialty foods for Indian businesses, sourced and imported from Korea."
         artKey="snacks"
       />
 
@@ -74,7 +76,7 @@ export default function KoreanFoodWholesalePage() {
               What you can order
             </h2>
             <div className="cards2">
-              {cat.subs.slice(0, 6).map((s) => (
+              {cat.subs.map((s) => (
                 <div key={s.slug}>
                   <span className="ic">
                     <Icon name="box" />
@@ -95,26 +97,15 @@ export default function KoreanFoodWholesalePage() {
               </li>
               <li>
                 <b>Receive catalogue and pricing</b>
-                <span>
-                  Trade prices, MOQs and lead times{" "}
-                  <span className="confirm">[confirm]</span>.
-                </span>
+                <span>Trade prices, MOQs and lead times.</span>
               </li>
               <li>
                 <b>Confirm your order</b>
-                <span>
-                  Payment terms <span className="confirm">[confirm]</span>.
-                </span>
+                <span>Payment terms.</span>
               </li>
               <li>
                 <b>Delivery</b>
-                <span>
-                  To your store or warehouse{" "}
-                  <span className="confirm">
-                    [delivery coverage to confirm]
-                  </span>
-                  .
-                </span>
+                <span>To your store or warehouse.</span>
               </li>
             </ol>
 

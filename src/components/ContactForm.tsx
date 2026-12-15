@@ -63,7 +63,7 @@ export function ContactForm({ defaultTopic }: { defaultTopic?: string }) {
         <div className="ok-box">
           <h3>Message sent</h3>
           <p style={{ margin: 0 }}>
-            Thank you. We&apos;ll reply within {CONFIG.responseTime}.
+            Thank you. We&apos;ll reply {CONFIG.responseTime}.
           </p>
         </div>
       </div>

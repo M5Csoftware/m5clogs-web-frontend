@@ -61,7 +61,7 @@ export default function HomePage() {
               </span>
             </h1>
             <p className="lead rv d2">
-              M5C Logs.in sources, procures and imports Korean skincare, beauty,
+              M5C Logistics sources, procures and imports Korean skincare, beauty,
               food and beverages, and connects Korean brands with India&apos;s
               retailers, wholesalers, distributors and shoppers.
             </p>
@@ -86,8 +86,8 @@ export default function HomePage() {
                 <span>Retail, wholesale, distribution</span>
               </div>
               <div>
-                <b>Two worlds</b>
-                <span>Beauty and food</span>
+                <b>Three worlds</b>
+                <span>Beauty, food and appliances</span>
               </div>
             </div>
           </div>
@@ -132,12 +132,12 @@ export default function HomePage() {
               Who we are <span className="kr">소개</span>
             </span>
             <h2 className="rv">
-              A bridge between <em>Seoul</em> and India.
+              A bridge between <em>Korea</em> and India.
             </h2>
           </div>
           <div>
             <p className="big rv d1">
-              M5C Logs.in is a Korea-to-India sourcing, import and export
+              M5C Logistics is a Korea-to-India sourcing, import and export
               business. We find Korean products Indian customers will love,
               procure them from suppliers, and get them to the stores where
               people shop.
@@ -234,7 +234,8 @@ export default function HomePage() {
                 &amp; Beverages
               </h3>
               <p>
-                Ramyeon, snacks, sauces, seaweed, drinks and ready-to-eat meals.
+                Ramyeon, snacks, sauces, seaweed, drinks, ready-to-eat meals and
+                frozen specialty foods.
               </p>
               <div className="chips">
                 {CATS["food-beverages"].subs.slice(0, 5).map((s) => (
@@ -296,15 +297,7 @@ export default function HomePage() {
                   <Icon name={cap.icon} />
                 </span>
                 <h3>{cap.title}</h3>
-                <p>
-                  {cap.desc}
-                  {cap.confirm ? (
-                    <>
-                      {" "}
-                      <span className="confirm">[confirm]</span>.
-                    </>
-                  ) : null}
-                </p>
+                <p>{cap.desc}</p>
               </div>
             ))}
           </div>
@@ -415,7 +408,7 @@ export default function HomePage() {
               <span className="eyebrow" style={{ color: "var(--celadon)" }}>
                 For Korean brands
               </span>
-              <h3 style={{ font: "400 2rem/1.1 var(--serif)", color: "#fff" }}>
+              <h3 style={{ font: "400 2rem/1.1 var(--serif)", color: "var(--ink)" }}>
                 Looking for an India partner?
               </h3>
               <p>
@@ -443,8 +436,7 @@ export default function HomePage() {
               </h2>
             </div>
             <p className="lead" style={{ maxWidth: "42ch" }}>
-              Six stages, coordinated end to end. Capabilities marked for
-              confirmation are being finalised.
+              Six stages, coordinated end to end.
             </p>
           </div>
 
@@ -454,15 +446,7 @@ export default function HomePage() {
                 <span className="dot">{i + 1}</span>
                 <span className="where">{stage.where}</span>
                 <h3>{stage.title}</h3>
-                <p>
-                  {stage.desc}
-                  {stage.confirm ? (
-                    <>
-                      {" "}
-                      <span className="confirm">[confirm]</span>.
-                    </>
-                  ) : null}
-                </p>
+                <p>{stage.desc}</p>
               </li>
             ))}
           </ol>

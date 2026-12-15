@@ -114,7 +114,7 @@ export const CATS: Record<CategoryKey, CategoryData> = {
     kr: "식품",
     tint: "#F2F2F2",
     cls: "food",
-    lead: "Ramyeon, snacks, sauces, seaweed, drinks and ready-to-eat meals from South Korea, for supermarkets, food retailers, cafés and online stores.",
+    lead: "Ramyeon, snacks, sauces, seaweed, drinks, ready-to-eat meals and frozen specialty foods from South Korea, for supermarkets, food retailers, cafés and online stores.",
     intro:
       "K-dramas, K-pop and food content have made Korean flavours familiar to Indian shoppers. We focus on products that travel well, keep well and suit Indian tastes, with vegetarian options where available.",
     subs: [
@@ -168,11 +168,18 @@ export const CATS: Record<CategoryKey, CategoryData> = {
       },
       {
         slug: "specialty",
-        name: "Korean Specialty Food",
+        name: "Korean Frozen & Specialty Food",
         kr: "김치",
         art: "specialty",
-        desc: "Kimchi, rice cakes, teas and pantry staples for specialty stores.",
-        types: ["Kimchi", "Rice cakes", "Teas", "Pantry staples"],
+        desc: "Frozen specialty foods, mandu dumplings, kimchi, rice cakes, teas and pantry staples for specialty stores.",
+        types: [
+          "Frozen specialty foods",
+          "Mandu & dumplings",
+          "Kimchi",
+          "Rice cakes",
+          "Teas",
+          "Pantry staples",
+        ],
       },
     ],
   },
@@ -187,12 +194,12 @@ export interface ProcessStage {
 
 export const PROCESS: ProcessStage[] = [
   {
-    where: "서울 · Korea",
+    where: "한국 · Korea",
     title: "Source",
     desc: "Shortlist products and suppliers in Korea.",
   },
   {
-    where: "서울 · Korea",
+    where: "한국 · Korea",
     title: "Procure",
     desc: "Place, check and consolidate orders with suppliers.",
   },
@@ -209,8 +216,7 @@ export const PROCESS: ProcessStage[] = [
   {
     where: "인도 · India",
     title: "Store",
-    desc: "Warehousing and inventory",
-    confirm: true,
+    desc: "Warehousing and inventory.",
   },
   {
     where: "인도 · India",
@@ -309,8 +315,7 @@ export const CAPABILITIES: Capability[] = [
   {
     icon: "customs",
     title: "Import documentation & customs",
-    desc: "Shipping documents prepared and clearance coordinated with customs brokers",
-    confirm: true,
+    desc: "Shipping documents prepared and clearance coordinated with customs brokers.",
   },
   {
     icon: "globe",
@@ -320,8 +325,7 @@ export const CAPABILITIES: Capability[] = [
   {
     icon: "truck",
     title: "Warehousing & distribution",
-    desc: "Storage, inventory and delivery to partners across India",
-    confirm: true,
+    desc: "Storage, inventory and delivery to partners across India.",
   },
 ];
 

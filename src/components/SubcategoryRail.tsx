@@ -48,7 +48,7 @@ export function SubcategoryRailSection({
                 </>
               ) : (
                 <>
-                  From Seoul&apos;s <em>convenience stores</em> to India&apos;s
+                  From Korea&apos;s <em>convenience stores</em> to India&apos;s
                   aisles.
                 </>
               )}

@@ -327,9 +327,7 @@ export function BrandLogo() {
     <>
       <BrandMark />
       <span>
-        <b>
-          M5C Logs<i>.in</i>
-        </b>
+        <b>M5C Logistics</b>
         <small>Korea → India</small>
       </span>
     </>

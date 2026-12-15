@@ -50,9 +50,9 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const post = POSTS.find((p) => p.slug === slug);
-  if (!post) return { title: "Page not found | M5C Logs.in" };
+  if (!post) return { title: "Page not found | M5C Logistics" };
   return {
-    title: `${post.title} | M5C Logs.in`,
+    title: `${post.title} | M5C Logistics`,
     description: post.desc,
     alternates: { canonical: `/insights/${post.slug}` },
   };
@@ -81,8 +81,8 @@ export default async function InsightPostPage({
     description: post.desc,
     datePublished: post.date,
     dateModified: post.date,
-    author: { "@type": "Organization", name: "M5C Logs.in" },
-    publisher: { "@type": "Organization", name: "M5C Logs.in" },
+    author: { "@type": "Organization", name: "M5C Logistics" },
+    publisher: { "@type": "Organization", name: "M5C Logistics" },
     mainEntityOfPage: url,
     articleSection: getBcatLabel(post.cat),
     wordCount: countWords(post.body),

@@ -230,9 +230,8 @@ export function CtaBand() {
               Bring Korean products to <em>your</em> shelves.
             </h2>
             <p className="lead">
-              Tell us what you sell and where. We&apos;ll reply within{" "}
-              {CONFIG.responseTime} <span className="confirm">[confirm]</span>{" "}
-              with catalogue and pricing details.
+              Tell us what you sell and where. We&apos;ll reply{" "}
+              {CONFIG.responseTime} with catalogue and pricing details.
             </p>
           </div>
           <div className="split2">
@@ -255,19 +254,6 @@ export function CtaBand() {
               <span>
                 <b>I&apos;m a Korean brand</b>
                 <small>Manufacturer looking for an India partner</small>
-              </span>
-              <Icon name="arrow" />
-            </Link>
-            <Link className="choose" href="/where-to-buy">
-              <span
-                className="ic"
-                style={{ background: "#fff", color: "var(--ink)" }}
-              >
-                <Icon name="person" />
-              </span>
-              <span>
-                <b>I&apos;m a shopper</b>
-                <small>Find out where to buy</small>
               </span>
               <Icon name="arrow" />
             </Link>

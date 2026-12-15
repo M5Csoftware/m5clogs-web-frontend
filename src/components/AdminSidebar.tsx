@@ -102,9 +102,7 @@ export function AdminSidebar({
           <Link className="adm-sb-brand" href="/">
             <BrandMark size={38} />
             <div>
-              <b>
-                M5C Logs<i>.in</i>
-              </b>
+              <b>M5C Logistics</b>
               <small>Admin Portal</small>
             </div>
           </Link>

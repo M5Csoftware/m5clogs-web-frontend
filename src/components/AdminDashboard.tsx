@@ -98,7 +98,7 @@ export function AdminDashboard({
       email: "",
       phone: "",
       address: "",
-      responseTime: "1 business day",
+      responseTime: "as soon as possible",
       directToConsumer: false,
     }
   );
@@ -171,7 +171,7 @@ export function AdminDashboard({
       <div className="adm-login-wrap">
         <div className="adm-login-card">
           <div className="adm-login-head">
-            <Link className="logo" href="/" aria-label="M5C Logs.in home">
+            <Link className="logo" href="/" aria-label="M5C Logistics home">
               <BrandLogo />
             </Link>
             <span className="adm-badge">Admin Portal</span>
@@ -229,7 +229,7 @@ export function AdminDashboard({
             className="muted"
             style={{ fontSize: ".85rem", marginTop: "20px", marginBottom: 0 }}
           >
-            <Link href="/">← Back to M5C Logs.in</Link>
+            <Link href="/">← Back to M5C Logistics</Link>
           </p>
         </div>
       </div>
@@ -381,7 +381,7 @@ export function AdminDashboard({
                     <span className="eyebrow">
                       Dashboard <span className="kr">관리자</span>
                     </span>
-                    <h2>M5C Logs.in Overview</h2>
+                    <h2>M5C Logistics Overview</h2>
                   </div>
                   <div style={{ display: "flex", gap: "10px", flexWrap: "wrap" }}>
                     <button
