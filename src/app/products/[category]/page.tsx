@@ -180,6 +180,12 @@ export default async function CategoryPage({
                 Request catalogue
               </Link>
               <WhatsAppButton className="btn btn-ow" />
+              <a
+                className="btn btn-ow"
+                href="mailto:korea@m5clogs.com"
+              >
+                korea@m5clogs.com
+              </a>
               <hr />
               <Link
                 className="s"

@@ -94,9 +94,9 @@ export function AdminDashboard({
   const [cfg, setCfg] = useState<SiteConfigState>(
     initialData?.config || {
       siteUrl: "https://www.m5clogs.in",
-      whatsapp: "",
-      email: "",
-      phone: "",
+      whatsapp: "918796200588",
+      email: "korea@m5clogs.com",
+      phone: "+91 87962 00588",
       address: "",
       responseTime: "as soon as possible",
       directToConsumer: false,

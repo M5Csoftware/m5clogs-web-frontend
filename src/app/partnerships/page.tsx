@@ -143,13 +143,23 @@ export default async function PartnershipsPage({
             <div className="bcard" style={{ marginTop: "20px" }}>
               <h3>Prefer to talk?</h3>
               <p className="muted">
-                Message us on WhatsApp or see our contact details.
+                Message us on WhatsApp, email{" "}
+                <a href="mailto:korea@m5clogs.com" style={{ fontWeight: 600 }}>
+                  korea@m5clogs.com
+                </a>
+                , or see our contact details.
               </p>
               <div className="ctas">
                 <WhatsAppButton
                   className="btn btn-jade btn-sm"
                   message="Hello M5C Logs, I'd like to discuss a business partnership."
                 />
+                <a
+                  className="btn btn-o btn-sm"
+                  href="mailto:korea@m5clogs.com"
+                >
+                  Email us
+                </a>
                 <Link className="btn btn-o btn-sm" href="/contact">
                   Contact
                 </Link>
