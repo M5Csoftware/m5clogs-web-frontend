@@ -175,6 +175,18 @@ export function Footer() {
               <li>
                 <Link href="/contact">Contact</Link>
               </li>
+              {CONFIG.email ? (
+                <li>
+                  <a href={`mailto:${CONFIG.email}`}>{CONFIG.email}</a>
+                </li>
+              ) : null}
+              {CONFIG.phone ? (
+                <li>
+                  <a href={`tel:${CONFIG.phone.replace(/\s+/g, "")}`}>
+                    {CONFIG.phone}
+                  </a>
+                </li>
+              ) : null}
             </ul>
           </div>
 

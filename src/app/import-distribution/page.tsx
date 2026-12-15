@@ -98,6 +98,9 @@ export default function ImportDistributionPage() {
               <Link className="btn btn-p" href="/partnerships?go=form">
                 Business enquiry
               </Link>
+              <a className="btn btn-ow" href="mailto:korea@m5clogs.com">
+                korea@m5clogs.com
+              </a>
               <hr />
               <Link
                 className="s"

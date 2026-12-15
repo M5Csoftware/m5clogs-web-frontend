@@ -11,9 +11,9 @@ export const BASE_PATH = "/korea";
 
 export const CONFIG = {
   siteUrl: "https://www.m5clogs.in",
-  whatsapp: null as string | null, // e.g. "919800000000" — WhatsApp buttons go to Contact until set
-  email: null as string | null,
-  phone: null as string | null,
+  whatsapp: "918796200588" as string | null,
+  email: "korea@m5clogs.com" as string | null,
+  phone: "+91 87962 00588" as string | null,
   address: null as string | null,
   responseTime: "as soon as possible",
   directToConsumer: false, // set true once direct consumer sales are confirmed

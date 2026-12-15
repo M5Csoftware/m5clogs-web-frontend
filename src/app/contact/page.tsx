@@ -56,7 +56,14 @@ export default async function ContactPage({
               <p>
                 <b style={{ color: "var(--ink)" }}>Phone</b>
                 <br />
-                {CONFIG.phone || (
+                {CONFIG.phone ? (
+                  <a
+                    className="s"
+                    href={`tel:${CONFIG.phone.replace(/\s+/g, "")}`}
+                  >
+                    {CONFIG.phone}
+                  </a>
+                ) : (
                   <span className="muted">Shared on enquiry</span>
                 )}
               </p>

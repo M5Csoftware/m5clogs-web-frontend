@@ -230,8 +230,15 @@ export function CtaBand() {
               Bring Korean products to <em>your</em> shelves.
             </h2>
             <p className="lead">
-              Tell us what you sell and where. We&apos;ll reply{" "}
-              {CONFIG.responseTime} with catalogue and pricing details.
+              Tell us what you sell and where, or email{" "}
+              <a
+                href={`mailto:${CONFIG.email || "korea@m5clogs.com"}`}
+                style={{ fontWeight: 700, textDecoration: "underline" }}
+              >
+                {CONFIG.email || "korea@m5clogs.com"}
+              </a>
+              . We&apos;ll reply {CONFIG.responseTime} with catalogue and
+              pricing details.
             </p>
           </div>
           <div className="split2">
