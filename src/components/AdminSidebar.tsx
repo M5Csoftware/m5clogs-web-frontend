@@ -8,10 +8,14 @@ import {
   Users,
   Folder,
   FolderOpen,
+  Package,
   PlusCircle,
   Pencil,
   Ban,
   Tags,
+  Trash2,
+  FolderInput,
+  PackageCheck,
   Settings,
   LogOut,
   ChevronRight,
@@ -24,10 +28,16 @@ export type AdminTab =
   | "dashboard"
   | "forms"
   | "leads"
+  | "products-all"
   | "products-add"
   | "products-edit"
   | "products-manage"
-  | "products-categories"
+  | "products-assign"
+  | "categories-all"
+  | "categories-create"
+  | "categories-edit"
+  | "categories-delete"
+  | "categories-assign"
   | "settings";
 
 interface AdminSidebarProps {
@@ -41,6 +51,7 @@ interface AdminSidebarProps {
     leads: number;
     newLeads: number;
     products: number;
+    categories: number;
   };
 }
 
@@ -53,7 +64,9 @@ export function AdminSidebar({
   counts,
 }: AdminSidebarProps) {
   const [productFolderOpen, setProductFolderOpen] = useState(true);
+  const [categoryFolderOpen, setCategoryFolderOpen] = useState(true);
   const isProductTab = activeTab.startsWith("products-");
+  const isCategoryTab = activeTab.startsWith("categories-");
 
   const primaryItems: {
     id: AdminTab;
@@ -81,10 +94,23 @@ export function AdminSidebar({
     label: string;
     icon: typeof PlusCircle;
   }[] = [
+    { id: "products-all", label: "All Products", icon: Package },
     { id: "products-add", label: "Add Product", icon: PlusCircle },
     { id: "products-edit", label: "Edit Product", icon: Pencil },
+    { id: "products-assign", label: "Assign Category", icon: FolderInput },
     { id: "products-manage", label: "Disable or Delete", icon: Ban },
-    { id: "products-categories", label: "Categories", icon: Tags },
+  ];
+
+  const categorySubItems: {
+    id: AdminTab;
+    label: string;
+    icon: typeof Tags;
+  }[] = [
+    { id: "categories-all", label: "All Categories", icon: Tags },
+    { id: "categories-create", label: "Create Category", icon: PlusCircle },
+    { id: "categories-edit", label: "Edit Categories", icon: Pencil },
+    { id: "categories-assign", label: "Assign Products", icon: PackageCheck },
+    { id: "categories-delete", label: "Delete Categories", icon: Trash2 },
   ];
 
   return (
@@ -179,6 +205,56 @@ export function AdminSidebar({
               {productFolderOpen ? (
                 <div className="adm-sb-sub">
                   {productSubItems.map((sub) => {
+                    const SubIcon = sub.icon;
+                    const isActive = activeTab === sub.id;
+                    return (
+                      <button
+                        key={sub.id}
+                        type="button"
+                        className={`adm-sb-subitem${isActive ? " active" : ""}`}
+                        onClick={() => {
+                          setActiveTab(sub.id);
+                          onClose();
+                        }}
+                      >
+                        <SubIcon size={15} className="adm-sb-ic" />
+                        <span>{sub.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : null}
+            </div>
+
+            <div className="adm-sb-folder">
+              <button
+                type="button"
+                className={`adm-sb-item${isCategoryTab ? " folder-active" : ""}`}
+                aria-expanded={categoryFolderOpen}
+                onClick={() => setCategoryFolderOpen((prev) => !prev)}
+              >
+                <span className="adm-sb-item-l">
+                  {categoryFolderOpen ? (
+                    <FolderOpen size={18} className="adm-sb-ic" />
+                  ) : (
+                    <Folder size={18} className="adm-sb-ic" />
+                  )}
+                  <span>Categories</span>
+                </span>
+                <span className="adm-sb-item-r">
+                  {counts.categories > 0 ? (
+                    <span className="adm-sb-count">{counts.categories}</span>
+                  ) : null}
+                  <ChevronDown
+                    size={15}
+                    className={`adm-sb-fchev${categoryFolderOpen ? " open" : ""}`}
+                  />
+                </span>
+              </button>
+
+              {categoryFolderOpen ? (
+                <div className="adm-sb-sub">
+                  {categorySubItems.map((sub) => {
                     const SubIcon = sub.icon;
                     const isActive = activeTab === sub.id;
                     return (

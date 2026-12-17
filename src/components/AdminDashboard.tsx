@@ -2,7 +2,21 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Menu, ExternalLink } from "lucide-react";
+import {
+  Menu,
+  ExternalLink,
+  Search,
+  Plus,
+  Pencil,
+  Trash2,
+  Eye,
+  EyeOff,
+  Package,
+  Image as ImageIcon,
+  Tags,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react";
 import type {
   AdminCategory,
   AdminProduct,
@@ -27,10 +41,16 @@ const TAB_TITLES: Record<AdminTab, string> = {
   dashboard: "Dashboard",
   forms: "Forms",
   leads: "Leads",
+  "products-all": "All Products",
   "products-add": "Add Product",
   "products-edit": "Edit Product",
+  "products-assign": "Assign Category",
   "products-manage": "Disable or Delete Products",
-  "products-categories": "Product Categories",
+  "categories-all": "All Categories",
+  "categories-create": "Create Category",
+  "categories-edit": "Edit Categories",
+  "categories-assign": "Assign Products",
+  "categories-delete": "Delete Categories",
   settings: "Settings",
 };
 
@@ -101,9 +121,42 @@ export function AdminDashboard({
     initialData?.products?.[0] || null
   );
 
-  // Manage (Disable/Delete) filters
+  // Manage / All Products filters & UI state
   const [manageCatFilter, setManageCatFilter] = useState<string>("all");
+  const [manageStatusFilter, setManageStatusFilter] = useState<
+    "all" | "active" | "disabled"
+  >("all");
   const [manageSearch, setManageSearch] = useState("");
+  const [editProdSearch, setEditProdSearch] = useState("");
+  const [catSearch, setCatSearch] = useState("");
+  const [catStatusFilter, setCatStatusFilter] = useState<
+    "all" | "active" | "disabled"
+  >("all");
+  const [imgMode, setImgMode] = useState<"upload" | "url" | "preset">("upload");
+  const [confirmDeleteProdId, setConfirmDeleteProdId] = useState<string | null>(
+    null
+  );
+  const [confirmDeleteCatId, setConfirmDeleteCatId] = useState<string | null>(
+    null
+  );
+
+  // Assign Category (products-assign) & Assign Products (categories-assign) state
+  const [assignSelectedProdIds, setAssignSelectedProdIds] = useState<string[]>(
+    []
+  );
+  const [assignTargetCat, setAssignTargetCat] = useState<string>(
+    initialData?.categories?.[0]?.slug || "skincare-beauty"
+  );
+  const [assignTargetSub, setAssignTargetSub] = useState<string>(
+    CATS["skincare-beauty"].subs[0]?.slug || "general"
+  );
+  const [assignCatSlug, setAssignCatSlug] = useState<string>(
+    initialData?.categories?.[0]?.slug || ""
+  );
+  const [assignProdFilterMode, setAssignProdFilterMode] = useState<
+    "all" | "assigned" | "unassigned"
+  >("all");
+  const [assignProdSearch, setAssignProdSearch] = useState("");
 
   // Settings form
   const [cfg, setCfg] = useState<SiteConfigState>(
@@ -284,6 +337,8 @@ export function AdminDashboard({
   const filteredProducts = data.products.filter((p) => {
     if (manageCatFilter !== "all" && p.category !== manageCatFilter)
       return false;
+    if (manageStatusFilter === "active" && !p.enabled) return false;
+    if (manageStatusFilter === "disabled" && p.enabled) return false;
     if (manageSearch.trim()) {
       const q = manageSearch.trim().toLowerCase();
       const hay =
@@ -292,6 +347,27 @@ export function AdminDashboard({
     }
     return true;
   });
+
+  const filteredEditProducts = data.products.filter((p) => {
+    if (!editProdSearch.trim()) return true;
+    const q = editProdSearch.trim().toLowerCase();
+    return `${p.name} ${p.krName || ""} ${p.sku || ""} ${p.brand || ""}`
+      .toLowerCase()
+      .includes(q);
+  });
+
+  const filteredCategories = (data.categories || []).filter((c) => {
+    if (catStatusFilter === "active" && !c.enabled) return false;
+    if (catStatusFilter === "disabled" && c.enabled) return false;
+    if (!catSearch.trim()) return true;
+    const q = catSearch.trim().toLowerCase();
+    return `${c.name} ${c.kr || ""} ${c.slug}`.toLowerCase().includes(q);
+  });
+
+  const resolveImageSrc = (img?: string) => {
+    if (!img) return "";
+    return img.startsWith("/images/") ? `${BASE_PATH}${img}` : img;
+  };
 
   const MOCKUP_PRESETS: [string, string][] = [
     ["/images/products/snail-96-essence.png", "Snail 96 Mucin Essence"],
@@ -439,6 +515,471 @@ export function AdminDashboard({
     );
   };
 
+  const assignProductsToCategory = async (
+    productIds: string[],
+    targetCategorySlug: string,
+    targetSubcategory?: string
+  ) => {
+    if (!productIds.length || !targetCategorySlug) return;
+    setSaving(true);
+    try {
+      const subs = getSubOptions(targetCategorySlug);
+      const fallbackSub = subs[0]?.slug || "general";
+      let latestStore: AdminStoreData | null = null;
+      for (const pid of productIds) {
+        const prod = data.products.find((p) => p.id === pid);
+        if (!prod) continue;
+        const nextSub =
+          targetSubcategory?.trim() ||
+          (prod.category === targetCategorySlug ? prod.subcategory : fallbackSub);
+        const res = await fetch(`${BASE_PATH}/api/admin/data`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            action: "save_product",
+            product: {
+              ...prod,
+              category: targetCategorySlug,
+              subcategory: nextSub,
+              updatedAt: new Date().toISOString(),
+            },
+          }),
+        });
+        if (res.ok) {
+          latestStore = (await res.json()) as AdminStoreData;
+        }
+      }
+      if (latestStore) {
+        setData(latestStore);
+        showToast(
+          `Assigned ${productIds.length} ${productIds.length === 1 ? "product" : "products"} to ${getCategoryName(targetCategorySlug)}.`
+        );
+      } else {
+        showToast("Failed to assign category.");
+      }
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const renderProductForm = (opts: {
+    prefix: string;
+    values: {
+      name: string;
+      krName: string;
+      category: string;
+      subcategory: string;
+      brand: string;
+      sku: string;
+      moq: string;
+      image: string;
+      description: string;
+      enabled: boolean;
+    };
+    onChange: (patch: Partial<typeof opts.values>) => void;
+    onSubmit: (e: React.FormEvent) => void;
+    submitLabel: string;
+    extraActions?: React.ReactNode;
+  }) => {
+    const { prefix, values, onChange, onSubmit, submitLabel, extraActions } =
+      opts;
+    const subs = getSubOptions(values.category);
+    const previewSrc = resolveImageSrc(values.image);
+
+    return (
+      <form className="adm-form-layout" onSubmit={onSubmit}>
+        <div className="card fs">
+          <div className="adm-section-head">
+            <div>
+              <h3>Product Details</h3>
+              <small>Core catalog information shown to wholesale buyers</small>
+            </div>
+          </div>
+
+          <div className="f2">
+            <div>
+              <label htmlFor={`${prefix}Name`}>Product name</label>
+              <input
+                id={`${prefix}Name`}
+                required
+                value={values.name}
+                onChange={(e) => onChange({ name: e.target.value })}
+                placeholder="e.g. Centella Soothing Serum"
+              />
+            </div>
+            <div>
+              <label htmlFor={`${prefix}Kr`}>
+                Korean name <span className="hint">(optional)</span>
+              </label>
+              <input
+                id={`${prefix}Kr`}
+                value={values.krName}
+                onChange={(e) => onChange({ krName: e.target.value })}
+                placeholder="e.g. 센텔라 세럼"
+              />
+            </div>
+          </div>
+
+          <div className="f2">
+            <div>
+              <label htmlFor={`${prefix}Cat`}>Category</label>
+              <select
+                id={`${prefix}Cat`}
+                value={values.category}
+                onChange={(e) => {
+                  const c = e.target.value;
+                  const nextSubs = getSubOptions(c);
+                  onChange({
+                    category: c,
+                    subcategory: nextSubs[0]?.slug || "general",
+                  });
+                }}
+              >
+                {(data.categories || []).map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label htmlFor={`${prefix}Sub`}>Subcategory</label>
+              {subs.length > 0 ? (
+                <select
+                  id={`${prefix}Sub`}
+                  value={values.subcategory}
+                  onChange={(e) => onChange({ subcategory: e.target.value })}
+                >
+                  {subs.map((s) => (
+                    <option key={s.slug} value={s.slug}>
+                      {s.name}
+                    </option>
+                  ))}
+                </select>
+              ) : (
+                <input
+                  id={`${prefix}Sub`}
+                  value={values.subcategory}
+                  onChange={(e) => onChange({ subcategory: e.target.value })}
+                  placeholder="e.g. general"
+                />
+              )}
+            </div>
+          </div>
+
+          <div className="f2">
+            <div>
+              <label htmlFor={`${prefix}Brand`}>Brand</label>
+              <input
+                id={`${prefix}Brand`}
+                value={values.brand}
+                onChange={(e) => onChange({ brand: e.target.value })}
+                placeholder="Korean brand name"
+              />
+            </div>
+            <div>
+              <label htmlFor={`${prefix}Sku`}>SKU / Code</label>
+              <input
+                id={`${prefix}Sku`}
+                value={values.sku}
+                onChange={(e) => onChange({ sku: e.target.value })}
+                placeholder="e.g. KBEAUTY-SER-01"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor={`${prefix}Moq`}>Minimum Order Quantity (MOQ)</label>
+            <input
+              id={`${prefix}Moq`}
+              value={values.moq}
+              onChange={(e) => onChange({ moq: e.target.value })}
+              placeholder="e.g. 24 units / 10 cartons"
+            />
+          </div>
+
+          <div>
+            <label htmlFor={`${prefix}Desc`}>Description</label>
+            <textarea
+              id={`${prefix}Desc`}
+              rows={4}
+              value={values.description}
+              onChange={(e) => onChange({ description: e.target.value })}
+              placeholder="Key product details, pack size, shelf life..."
+            />
+          </div>
+        </div>
+
+        <div style={{ display: "grid", gap: "18px" }}>
+          <div className="card fs">
+            <div className="adm-section-head">
+              <div>
+                <h3>Product Media</h3>
+                <small>Upload, paste URL, or pick a mockup</small>
+              </div>
+              {values.image ? (
+                <button
+                  type="button"
+                  className="adm-icon-btn"
+                  onClick={() => onChange({ image: "" })}
+                >
+                  Clear
+                </button>
+              ) : null}
+            </div>
+
+            <div className="adm-img-preview">
+              {previewSrc ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={previewSrc} alt="Product preview" />
+              ) : (
+                <>
+                  <ImageIcon size={28} style={{ color: "var(--muted)" }} />
+                  <span className="muted" style={{ fontSize: ".84rem" }}>
+                    No product image selected
+                  </span>
+                </>
+              )}
+            </div>
+
+            <div className="adm-seg" role="tablist" aria-label="Image source">
+              <button
+                type="button"
+                className={imgMode === "upload" ? "active" : ""}
+                onClick={() => setImgMode("upload")}
+              >
+                Upload
+              </button>
+              <button
+                type="button"
+                className={imgMode === "url" ? "active" : ""}
+                onClick={() => setImgMode("url")}
+              >
+                Image URL
+              </button>
+              <button
+                type="button"
+                className={imgMode === "preset" ? "active" : ""}
+                onClick={() => setImgMode("preset")}
+              >
+                Mockup
+              </button>
+            </div>
+
+            {imgMode === "upload" && (
+              <div>
+                <label htmlFor={`${prefix}Upload`}>
+                  Upload image{" "}
+                  <span className="hint">
+                    (
+                    {data.cloudinaryConfigured
+                      ? "Cloudinary ready"
+                      : "Cloudinary env vars not set"}
+                    )
+                  </span>
+                </label>
+                <input
+                  id={`${prefix}Upload`}
+                  type="file"
+                  accept="image/*"
+                  disabled={uploadingImage}
+                  onChange={(e) => {
+                    handleImageUpload(e.target.files?.[0], (url) =>
+                      onChange({ image: url })
+                    );
+                    e.currentTarget.value = "";
+                  }}
+                />
+              </div>
+            )}
+
+            {imgMode === "url" && (
+              <div>
+                <label htmlFor={`${prefix}ImgUrl`}>Image URL or path</label>
+                <input
+                  id={`${prefix}ImgUrl`}
+                  value={values.image}
+                  onChange={(e) => onChange({ image: e.target.value })}
+                  placeholder="/images/products/... or https://..."
+                />
+              </div>
+            )}
+
+            {imgMode === "preset" && (
+              <div>
+                <label htmlFor={`${prefix}Preset`}>Built-in mockup</label>
+                <select
+                  id={`${prefix}Preset`}
+                  value={
+                    MOCKUP_PRESETS.some(([u]) => u === values.image)
+                      ? values.image
+                      : ""
+                  }
+                  onChange={(e) => {
+                    if (e.target.value) onChange({ image: e.target.value });
+                  }}
+                >
+                  <option value="">Select mockup...</option>
+                  {MOCKUP_PRESETS.map(([u, label]) => (
+                    <option key={u} value={u}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+          </div>
+
+          <div className="card fs">
+            <div className="adm-section-head">
+              <div>
+                <h3>Visibility & Save</h3>
+                <small>Control whether this item appears in the catalog</small>
+              </div>
+            </div>
+
+            <label className="adm-toggle-card">
+              <div>
+                <b>Active in catalog</b>
+                <small>
+                  {values.enabled
+                    ? "Visible on public product pages"
+                    : "Hidden from public catalog"}
+                </small>
+              </div>
+              <input
+                type="checkbox"
+                checked={values.enabled}
+                onChange={(e) => onChange({ enabled: e.target.checked })}
+              />
+            </label>
+
+            <div className="adm-actions-row">
+              <button className="btn btn-p" type="submit" disabled={saving}>
+                {submitLabel}
+              </button>
+              {extraActions}
+            </div>
+          </div>
+        </div>
+      </form>
+    );
+  };
+
+  const renderCategoryForm = (mode: "create" | "edit") => (
+    <form className="card fs" onSubmit={handleSaveCategory}>
+      <div className="adm-section-head">
+        <div>
+          <h3>{mode === "edit" ? "Edit Category" : "Category Details"}</h3>
+          <small>
+            {mode === "edit"
+              ? "Update category details, slug, and visibility"
+              : "Add a new product group to the catalog"}
+          </small>
+        </div>
+        {mode === "edit" && catEditingId ? (
+          <button
+            type="button"
+            className="adm-icon-btn"
+            onClick={resetCategoryForm}
+          >
+            Clear selection
+          </button>
+        ) : null}
+      </div>
+
+      <div className="f2">
+        <div>
+          <label htmlFor={`catName-${mode}`}>Category name</label>
+          <input
+            id={`catName-${mode}`}
+            required
+            value={catName}
+            onChange={(e) => setCatName(e.target.value)}
+            placeholder="e.g. Korean Home & Lifestyle"
+          />
+        </div>
+        <div>
+          <label htmlFor={`catKr-${mode}`}>
+            Korean label <span className="hint">(optional)</span>
+          </label>
+          <input
+            id={`catKr-${mode}`}
+            value={catKr}
+            onChange={(e) => setCatKr(e.target.value)}
+            placeholder="e.g. 리빙"
+          />
+        </div>
+      </div>
+
+      <div>
+        <label htmlFor={`catSlug-${mode}`}>
+          Slug <span className="hint">(auto-generated if empty)</span>
+        </label>
+        <input
+          id={`catSlug-${mode}`}
+          value={catSlug}
+          onChange={(e) => setCatSlug(e.target.value)}
+          placeholder="e.g. home-lifestyle"
+        />
+      </div>
+
+      <div>
+        <label htmlFor={`catLead-${mode}`}>Lead summary</label>
+        <textarea
+          id={`catLead-${mode}`}
+          rows={2}
+          value={catLead}
+          onChange={(e) => setCatLead(e.target.value)}
+          placeholder="Short description of this category..."
+        />
+      </div>
+
+      <div>
+        <label htmlFor={`catIntro-${mode}`}>
+          Intro <span className="hint">(optional)</span>
+        </label>
+        <textarea
+          id={`catIntro-${mode}`}
+          rows={2}
+          value={catIntro}
+          onChange={(e) => setCatIntro(e.target.value)}
+        />
+      </div>
+
+      <label className="adm-toggle-card">
+        <div>
+          <b>Active category</b>
+          <small>
+            {catEnabled
+              ? "Visible in catalog navigation"
+              : "Hidden from public catalog"}
+          </small>
+        </div>
+        <input
+          type="checkbox"
+          checked={catEnabled}
+          onChange={(e) => setCatEnabled(e.target.checked)}
+        />
+      </label>
+
+      <div className="adm-actions-row">
+        <button className="btn btn-p" type="submit" disabled={saving}>
+          {mode === "edit" ? "Update Category" : "Create Category"}
+        </button>
+        {mode === "edit" && catEditingId ? (
+          <button
+            type="button"
+            className="btn btn-o"
+            onClick={resetCategoryForm}
+          >
+            Cancel
+          </button>
+        ) : null}
+      </div>
+    </form>
+  );
+
   return (
     <div className="adm-layout">
       <AdminSidebar
@@ -452,6 +993,7 @@ export function AdminDashboard({
           leads: leadsList.length,
           newLeads: newLeadsCount,
           products: data.products.length,
+          categories: (data.categories || []).length,
         }}
       />
 
@@ -1146,6 +1688,330 @@ export function AdminDashboard({
               </section>
             )}
 
+            {tab === "products-all" && (
+              <section>
+                <div className="adm-head">
+                  <div>
+                    <span className="eyebrow">Product Management</span>
+                    <h2>All Products</h2>
+                  </div>
+                  <div className="adm-actions-row">
+                    <button
+                      type="button"
+                      className="btn btn-o btn-sm"
+                      onClick={() => setTab("categories-all")}
+                    >
+                      <Tags size={15} /> Categories
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-p btn-sm"
+                      onClick={() => setTab("products-add")}
+                    >
+                      <Plus size={15} /> Add Product
+                    </button>
+                  </div>
+                </div>
+
+                <div className="adm-mini-stats">
+                  <div className="adm-mini-stat">
+                    <div>
+                      <small>Total Products</small>
+                      <b>{data.products.length}</b>
+                    </div>
+                    <span className="adm-mini-ic">
+                      <Package size={18} />
+                    </span>
+                  </div>
+                  <div className="adm-mini-stat">
+                    <div>
+                      <small>Active</small>
+                      <b>{activeProductsCount}</b>
+                    </div>
+                    <span
+                      className="adm-mini-ic"
+                      style={{ color: "#166534", background: "#DCFCE7" }}
+                    >
+                      <CheckCircle2 size={18} />
+                    </span>
+                  </div>
+                  <div className="adm-mini-stat">
+                    <div>
+                      <small>Disabled</small>
+                      <b>{data.products.length - activeProductsCount}</b>
+                    </div>
+                    <span
+                      className="adm-mini-ic"
+                      style={{ color: "#555", background: "#F2F2F2" }}
+                    >
+                      <XCircle size={18} />
+                    </span>
+                  </div>
+                  <div className="adm-mini-stat">
+                    <div>
+                      <small>Categories</small>
+                      <b>{(data.categories || []).length}</b>
+                    </div>
+                    <span className="adm-mini-ic">
+                      <Tags size={18} />
+                    </span>
+                  </div>
+                </div>
+
+                <div className="adm-toolbar">
+                  <div className="adm-toolbar-l">
+                    <div className="adm-search-wrap">
+                      <Search size={15} className="adm-search-ic" />
+                      <input
+                        type="search"
+                        className="adm-search-input"
+                        placeholder="Search name, SKU, brand..."
+                        value={manageSearch}
+                        onChange={(e) => setManageSearch(e.target.value)}
+                      />
+                    </div>
+                    <select
+                      className="adm-select-sm"
+                      aria-label="Filter by category"
+                      value={manageCatFilter}
+                      onChange={(e) => setManageCatFilter(e.target.value)}
+                    >
+                      <option value="all">All Categories</option>
+                      {(data.categories || []).map((c) => (
+                        <option key={c.slug} value={c.slug}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="adm-seg" role="group" aria-label="Status">
+                      {(["all", "active", "disabled"] as const).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          className={manageStatusFilter === st ? "active" : ""}
+                          onClick={() => setManageStatusFilter(st)}
+                        >
+                          {st === "all"
+                            ? "All"
+                            : st === "active"
+                              ? "Active"
+                              : "Disabled"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="adm-toolbar-r">
+                    <span className="muted" style={{ fontSize: ".84rem" }}>
+                      Showing {filteredProducts.length} of{" "}
+                      {data.products.length}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="card" style={{ padding: 0, overflow: "auto" }}>
+                  {filteredProducts.length === 0 ? (
+                    <div style={{ padding: "48px 24px", textAlign: "center" }}>
+                      <Package
+                        size={32}
+                        style={{ color: "var(--muted)", marginBottom: "10px" }}
+                      />
+                      <p
+                        style={{
+                          fontWeight: 600,
+                          margin: "0 0 6px",
+                        }}
+                      >
+                        {data.products.length === 0
+                          ? "No products in your catalog yet"
+                          : "No products match your filters"}
+                      </p>
+                      <p
+                        className="muted"
+                        style={{ margin: "0 0 16px", fontSize: ".9rem" }}
+                      >
+                        {data.products.length === 0
+                          ? "Add your first product to start managing your catalog."
+                          : "Try clearing your search or changing the category filter."}
+                      </p>
+                      {data.products.length === 0 ? (
+                        <button
+                          type="button"
+                          className="btn btn-p btn-sm"
+                          onClick={() => setTab("products-add")}
+                        >
+                          <Plus size={15} /> Add first product
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-o btn-sm"
+                          onClick={() => {
+                            setManageSearch("");
+                            setManageCatFilter("all");
+                            setManageStatusFilter("all");
+                          }}
+                        >
+                          Reset filters
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <table className="adm-table">
+                      <thead>
+                        <tr>
+                          <th>Product</th>
+                          <th>Category</th>
+                          <th>SKU / MOQ</th>
+                          <th>Status</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredProducts.map((p) => (
+                          <tr
+                            key={p.id}
+                            onClick={() => {
+                              setEditProd({ ...p });
+                              setTab("products-edit");
+                            }}
+                          >
+                            <td>
+                              <div className="adm-prod-cell">
+                                {p.image ? (
+                                  /* eslint-disable-next-line @next/next/no-img-element */
+                                  <img
+                                    src={resolveImageSrc(p.image)}
+                                    alt={p.name}
+                                    className="adm-thumb"
+                                  />
+                                ) : (
+                                  <div className="adm-thumb-empty">
+                                    <ImageIcon size={18} />
+                                  </div>
+                                )}
+                                <div>
+                                  <b>{p.name}</b>
+                                  <div
+                                    className="muted"
+                                    style={{ fontSize: ".82rem" }}
+                                  >
+                                    {[p.krName, p.brand]
+                                      .filter(Boolean)
+                                      .join(" · ") || "—"}
+                                  </div>
+                                </div>
+                              </div>
+                            </td>
+                            <td style={{ fontSize: ".88rem" }}>
+                              <b>{getCategoryName(p.category)}</b>
+                              <div
+                                className="muted"
+                                style={{ fontSize: ".82rem" }}
+                              >
+                                {p.subcategory}
+                              </div>
+                            </td>
+                            <td style={{ fontSize: ".88rem" }}>
+                              <div>{p.sku || "—"}</div>
+                              <div
+                                className="muted"
+                                style={{ fontSize: ".82rem" }}
+                              >
+                                {p.moq || "No MOQ"}
+                              </div>
+                            </td>
+                            <td>
+                              <span
+                                className={`adm-pill ${p.enabled ? "st-replied" : "st-archived"}`}
+                              >
+                                {p.enabled ? "Active" : "Disabled"}
+                              </span>
+                            </td>
+                            <td onClick={(e) => e.stopPropagation()}>
+                              <div className="adm-actions-row">
+                                <button
+                                  type="button"
+                                  className="adm-icon-btn"
+                                  onClick={() => {
+                                    setEditProd({ ...p });
+                                    setTab("products-edit");
+                                  }}
+                                >
+                                  <Pencil size={13} /> Edit
+                                </button>
+                                <button
+                                  type="button"
+                                  className="adm-icon-btn"
+                                  disabled={saving}
+                                  onClick={() =>
+                                    patchStore(
+                                      { action: "toggle_product", id: p.id },
+                                      p.enabled
+                                        ? "Product disabled."
+                                        : "Product enabled."
+                                    )
+                                  }
+                                >
+                                  {p.enabled ? (
+                                    <>
+                                      <EyeOff size={13} /> Disable
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Eye size={13} /> Enable
+                                    </>
+                                  )}
+                                </button>
+                                {confirmDeleteProdId === p.id ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="adm-icon-btn danger"
+                                      disabled={saving}
+                                      onClick={() => {
+                                        patchStore(
+                                          { action: "delete_product", id: p.id },
+                                          "Product deleted."
+                                        );
+                                        setConfirmDeleteProdId(null);
+                                        if (editProd?.id === p.id) {
+                                          setEditProd(null);
+                                        }
+                                      }}
+                                    >
+                                      Confirm
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="adm-icon-btn"
+                                      onClick={() =>
+                                        setConfirmDeleteProdId(null)
+                                      }
+                                    >
+                                      Cancel
+                                    </button>
+                                  </>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="adm-icon-btn danger"
+                                    aria-label={`Delete ${p.name}`}
+                                    onClick={() => setConfirmDeleteProdId(p.id)}
+                                  >
+                                    <Trash2 size={13} />
+                                  </button>
+                                )}
+                              </div>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              </section>
+            )}
+
             {tab === "products-add" && (
               <section>
                 <div className="adm-head">
@@ -1153,237 +2019,48 @@ export function AdminDashboard({
                     <span className="eyebrow">Product Management</span>
                     <h2>Add Product</h2>
                   </div>
+                  <button
+                    type="button"
+                    className="btn btn-o btn-sm"
+                    onClick={() => setTab("products-all")}
+                  >
+                    ← All Products
+                  </button>
                 </div>
 
-                <form
-                  className="card fs"
-                  style={{ maxWidth: "820px" }}
-                  onSubmit={handleAddProduct}
-                >
-                  <div className="f2">
-                    <div>
-                      <label htmlFor="npName">Product name</label>
-                      <input
-                        id="npName"
-                        required
-                        value={newProdName}
-                        onChange={(e) => setNewProdName(e.target.value)}
-                        placeholder="e.g. Centella Soothing Serum"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="npKr">
-                        Korean name <span className="hint">(optional)</span>
-                      </label>
-                      <input
-                        id="npKr"
-                        value={newProdKr}
-                        onChange={(e) => setNewProdKr(e.target.value)}
-                        placeholder="e.g. 센텔라 세럼"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="f2">
-                    <div>
-                      <label htmlFor="npCat">Category</label>
-                      <select
-                        id="npCat"
-                        value={newProdCat}
-                        onChange={(e) => {
-                          const c = e.target.value;
-                          setNewProdCat(c);
-                          const subs = getSubOptions(c);
-                          setNewProdSub(subs[0]?.slug || "general");
-                        }}
-                      >
-                        {(data.categories || []).map((c) => (
-                          <option key={c.slug} value={c.slug}>
-                            {c.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div>
-                      <label htmlFor="npSub">Subcategory</label>
-                      {getSubOptions(newProdCat).length > 0 ? (
-                        <select
-                          id="npSub"
-                          value={newProdSub}
-                          onChange={(e) => setNewProdSub(e.target.value)}
-                        >
-                          {getSubOptions(newProdCat).map((s) => (
-                            <option key={s.slug} value={s.slug}>
-                              {s.name}
-                            </option>
-                          ))}
-                        </select>
-                      ) : (
-                        <input
-                          id="npSub"
-                          value={newProdSub}
-                          onChange={(e) => setNewProdSub(e.target.value)}
-                          placeholder="e.g. general"
-                        />
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="f2">
-                    <div>
-                      <label htmlFor="npBrand">Brand</label>
-                      <input
-                        id="npBrand"
-                        value={newProdBrand}
-                        onChange={(e) => setNewProdBrand(e.target.value)}
-                        placeholder="Korean brand name"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="npSku">SKU / Code</label>
-                      <input
-                        id="npSku"
-                        value={newProdSku}
-                        onChange={(e) => setNewProdSku(e.target.value)}
-                        placeholder="e.g. KBEAUTY-SER-01"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="f2">
-                    <div>
-                      <label htmlFor="npMoq">Minimum Order Quantity (MOQ)</label>
-                      <input
-                        id="npMoq"
-                        value={newProdMoq}
-                        onChange={(e) => setNewProdMoq(e.target.value)}
-                        placeholder="e.g. 24 units / 10 cartons"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="npImg">
-                        Product Image / Mockup{" "}
-                        <span className="hint">(optional)</span>
-                      </label>
-                      <input
-                        id="npImg"
-                        value={newProdImage}
-                        onChange={(e) => setNewProdImage(e.target.value)}
-                        placeholder="/images/products/snail-96-essence.png or https://..."
-                      />
-                    </div>
-                  </div>
-
-                  <div className="f2">
-                    <div>
-                      <label htmlFor="npUpload">
-                        Upload via Cloudinary{" "}
-                        <span className="hint">
-                          (
-                          {data.cloudinaryConfigured
-                            ? "ready"
-                            : "env vars empty — paste URL or pick mockup"}
-                          )
-                        </span>
-                      </label>
-                      <input
-                        id="npUpload"
-                        type="file"
-                        accept="image/*"
-                        disabled={uploadingImage}
-                        onChange={(e) => {
-                          handleImageUpload(e.target.files?.[0], (url) =>
-                            setNewProdImage(url)
-                          );
-                          e.currentTarget.value = "";
-                        }}
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="npPreset">Or choose built-in mockup</label>
-                      <select
-                        id="npPreset"
-                        value={
-                          MOCKUP_PRESETS.some(([u]) => u === newProdImage)
-                            ? newProdImage
-                            : ""
-                        }
-                        onChange={(e) => {
-                          if (e.target.value) setNewProdImage(e.target.value);
-                        }}
-                      >
-                        <option value="">Select mockup...</option>
-                        {MOCKUP_PRESETS.map(([u, label]) => (
-                          <option key={u} value={u}>
-                            {label}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-
-                  {newProdImage ? (
-                    <div
-                      style={{
-                        display: "flex",
-                        alignItems: "center",
-                        gap: "12px",
-                      }}
-                    >
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={
-                          newProdImage.startsWith("/images/")
-                            ? `${BASE_PATH}${newProdImage}`
-                            : newProdImage
-                        }
-                        alt="Preview"
-                        style={{
-                          width: "64px",
-                          height: "64px",
-                          objectFit: "contain",
-                          border: "1px solid var(--line)",
-                          borderRadius: "8px",
-                          background: "#fff",
-                          padding: "4px",
-                        }}
-                      />
-                      <button
-                        type="button"
-                        className="btn btn-o btn-sm"
-                        onClick={() => setNewProdImage("")}
-                      >
-                        Clear image
-                      </button>
-                    </div>
-                  ) : null}
-
-                  <div>
-                    <label htmlFor="npDesc">Description</label>
-                    <textarea
-                      id="npDesc"
-                      rows={3}
-                      value={newProdDesc}
-                      onChange={(e) => setNewProdDesc(e.target.value)}
-                      placeholder="Key product details, pack size, shelf life..."
-                    />
-                  </div>
-
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={newProdEnabled}
-                      onChange={(e) => setNewProdEnabled(e.target.checked)}
-                    />{" "}
-                    <span>Active (visible in catalog)</span>
-                  </label>
-
-                  <div>
-                    <button className="btn btn-p" type="submit" disabled={saving}>
-                      Add product
-                    </button>
-                  </div>
-                </form>
+                {renderProductForm({
+                  prefix: "np",
+                  values: {
+                    name: newProdName,
+                    krName: newProdKr,
+                    category: newProdCat,
+                    subcategory: newProdSub,
+                    brand: newProdBrand,
+                    sku: newProdSku,
+                    moq: newProdMoq,
+                    image: newProdImage,
+                    description: newProdDesc,
+                    enabled: newProdEnabled,
+                  },
+                  onChange: (patch) => {
+                    if (patch.name !== undefined) setNewProdName(patch.name);
+                    if (patch.krName !== undefined) setNewProdKr(patch.krName);
+                    if (patch.category !== undefined)
+                      setNewProdCat(patch.category);
+                    if (patch.subcategory !== undefined)
+                      setNewProdSub(patch.subcategory);
+                    if (patch.brand !== undefined) setNewProdBrand(patch.brand);
+                    if (patch.sku !== undefined) setNewProdSku(patch.sku);
+                    if (patch.moq !== undefined) setNewProdMoq(patch.moq);
+                    if (patch.image !== undefined) setNewProdImage(patch.image);
+                    if (patch.description !== undefined)
+                      setNewProdDesc(patch.description);
+                    if (patch.enabled !== undefined)
+                      setNewProdEnabled(patch.enabled);
+                  },
+                  onSubmit: handleAddProduct,
+                  submitLabel: "Add Product",
+                })}
               </section>
             )}
 
@@ -1394,43 +2071,123 @@ export function AdminDashboard({
                     <span className="eyebrow">Product Management</span>
                     <h2>Edit Product</h2>
                   </div>
+                  <div className="adm-actions-row">
+                    <button
+                      type="button"
+                      className="btn btn-o btn-sm"
+                      onClick={() => setTab("products-all")}
+                    >
+                      ← All Products
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-p btn-sm"
+                      onClick={() => setTab("products-add")}
+                    >
+                      <Plus size={15} /> Add Product
+                    </button>
+                  </div>
                 </div>
 
-                <div className="adm-split">
-                  <div className="card">
-                    <h3 style={{ marginBottom: "14px" }}>Select a Product</h3>
-                    {data.products.length === 0 ? (
-                      <p className="muted" style={{ margin: 0 }}>
-                        No products yet. Add one first.
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "320px 1fr",
+                    gap: "20px",
+                    alignItems: "start",
+                  }}
+                >
+                  <div className="card" style={{ padding: "16px" }}>
+                    <div className="adm-section-head" style={{ marginBottom: "12px" }}>
+                      <div>
+                        <h3>Select Product</h3>
+                        <small>{data.products.length} total</small>
+                      </div>
+                    </div>
+
+                    <div
+                      className="adm-search-wrap"
+                      style={{ maxWidth: "none", marginBottom: "12px" }}
+                    >
+                      <Search size={15} className="adm-search-ic" />
+                      <input
+                        type="search"
+                        className="adm-search-input"
+                        placeholder="Filter products..."
+                        value={editProdSearch}
+                        onChange={(e) => setEditProdSearch(e.target.value)}
+                      />
+                    </div>
+
+                    {filteredEditProducts.length === 0 ? (
+                      <p className="muted" style={{ margin: 0, fontSize: ".9rem" }}>
+                        {data.products.length === 0
+                          ? "No products yet. Add one first."
+                          : "No products match your search."}
                       </p>
                     ) : (
-                      <div className="adm-list">
-                        {data.products.map((p) => (
+                      <div
+                        className="adm-list"
+                        style={{ maxHeight: "540px", overflowY: "auto" }}
+                      >
+                        {filteredEditProducts.map((p) => (
                           <div
                             key={p.id}
                             className={`adm-list-row${editProd?.id === p.id ? " selected" : ""}`}
                             style={{
                               cursor: "pointer",
+                              padding: "10px 12px",
                               borderColor:
                                 editProd?.id === p.id
                                   ? "var(--persimmon)"
                                   : undefined,
+                              background:
+                                editProd?.id === p.id ? "#FFF8F9" : undefined,
                             }}
                             onClick={() => setEditProd({ ...p })}
                           >
-                            <div>
-                              <b>{p.name}</b>
-                              <div
-                                className="muted"
-                                style={{ fontSize: ".83rem" }}
-                              >
-                                {getCategoryName(p.category)} · {p.sku || "No SKU"}
+                            <div className="adm-prod-cell" style={{ minWidth: 0 }}>
+                              {p.image ? (
+                                /* eslint-disable-next-line @next/next/no-img-element */
+                                <img
+                                  src={resolveImageSrc(p.image)}
+                                  alt={p.name}
+                                  className="adm-thumb"
+                                  style={{ width: "38px", height: "38px" }}
+                                />
+                              ) : (
+                                <div
+                                  className="adm-thumb-empty"
+                                  style={{ width: "38px", height: "38px" }}
+                                >
+                                  <ImageIcon size={15} />
+                                </div>
+                              )}
+                              <div style={{ minWidth: 0 }}>
+                                <b
+                                  style={{
+                                    display: "block",
+                                    fontSize: ".88rem",
+                                    whiteSpace: "nowrap",
+                                    overflow: "hidden",
+                                    textOverflow: "ellipsis",
+                                  }}
+                                >
+                                  {p.name}
+                                </b>
+                                <div
+                                  className="muted"
+                                  style={{ fontSize: ".78rem" }}
+                                >
+                                  {getCategoryName(p.category)}
+                                </div>
                               </div>
                             </div>
                             <span
                               className={`adm-pill ${p.enabled ? "st-replied" : "st-archived"}`}
+                              style={{ fontSize: ".68rem", flexShrink: 0 }}
                             >
-                              {p.enabled ? "Active" : "Disabled"}
+                              {p.enabled ? "Active" : "Off"}
                             </span>
                           </div>
                         ))}
@@ -1438,292 +2195,277 @@ export function AdminDashboard({
                     )}
                   </div>
 
-                  <div className="card">
+                  <div>
                     {editProd ? (
-                      <form className="fs" onSubmit={handleSaveEditProduct}>
-                        <h3 style={{ margin: 0 }}>Editing: {editProd.name}</h3>
-                        <div className="f2">
-                          <div>
-                            <label htmlFor="epName">Product name</label>
-                            <input
-                              id="epName"
-                              required
-                              value={editProd.name}
-                              onChange={(e) =>
-                                setEditProd({
-                                  ...editProd,
-                                  name: e.target.value,
-                                })
-                              }
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor="epKr">Korean name</label>
-                            <input
-                              id="epKr"
-                              value={editProd.krName || ""}
-                              onChange={(e) =>
-                                setEditProd({
-                                  ...editProd,
-                                  krName: e.target.value,
-                                })
-                              }
-                            />
-                          </div>
-                        </div>
-
-                        <div className="f2">
-                          <div>
-                            <label htmlFor="epCat">Category</label>
-                            <select
-                              id="epCat"
-                              value={editProd.category}
-                              onChange={(e) => {
-                                const c = e.target.value;
-                                const subs = getSubOptions(c);
-                                setEditProd({
-                                  ...editProd,
-                                  category: c,
-                                  subcategory: subs[0]?.slug || "general",
-                                });
-                              }}
-                            >
-                              {(data.categories || []).map((c) => (
-                                <option key={c.slug} value={c.slug}>
-                                  {c.name}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                          <div>
-                            <label htmlFor="epSub">Subcategory</label>
-                            {getSubOptions(editProd.category).length > 0 ? (
-                              <select
-                                id="epSub"
-                                value={editProd.subcategory}
-                                onChange={(e) =>
-                                  setEditProd({
-                                    ...editProd,
-                                    subcategory: e.target.value,
-                                  })
-                                }
-                              >
-                                {getSubOptions(editProd.category).map((s) => (
-                                  <option key={s.slug} value={s.slug}>
-                                    {s.name}
-                                  </option>
-                                ))}
-                              </select>
-                            ) : (
-                              <input
-                                id="epSub"
-                                value={editProd.subcategory}
-                                onChange={(e) =>
-                                  setEditProd({
-                                    ...editProd,
-                                    subcategory: e.target.value,
-                                  })
-                                }
-                              />
-                            )}
-                          </div>
-                        </div>
-
-                        <div className="f2">
-                          <div>
-                            <label htmlFor="epBrand">Brand</label>
-                            <input
-                              id="epBrand"
-                              value={editProd.brand || ""}
-                              onChange={(e) =>
-                                setEditProd({
-                                  ...editProd,
-                                  brand: e.target.value,
-                                })
-                              }
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor="epSku">SKU</label>
-                            <input
-                              id="epSku"
-                              value={editProd.sku || ""}
-                              onChange={(e) =>
-                                setEditProd({
-                                  ...editProd,
-                                  sku: e.target.value,
-                                })
-                              }
-                            />
-                          </div>
-                        </div>
-
-                        <div className="f2">
-                          <div>
-                            <label htmlFor="epMoq">MOQ</label>
-                            <input
-                              id="epMoq"
-                              value={editProd.moq || ""}
-                              onChange={(e) =>
-                                setEditProd({ ...editProd, moq: e.target.value })
-                              }
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor="epImg">Product Image / Mockup</label>
-                            <input
-                              id="epImg"
-                              value={editProd.image || ""}
-                              onChange={(e) =>
-                                setEditProd({ ...editProd, image: e.target.value })
-                              }
-                              placeholder="/images/products/... or https://..."
-                            />
-                          </div>
-                        </div>
-
-                        <div className="f2">
-                          <div>
-                            <label htmlFor="epUpload">
-                              Upload via Cloudinary{" "}
-                              <span className="hint">
-                                (
-                                {data.cloudinaryConfigured
-                                  ? "ready"
-                                  : "env vars empty"}
-                                )
-                              </span>
-                            </label>
-                            <input
-                              id="epUpload"
-                              type="file"
-                              accept="image/*"
-                              disabled={uploadingImage}
-                              onChange={(e) => {
-                                handleImageUpload(e.target.files?.[0], (url) =>
-                                  setEditProd((prev) =>
-                                    prev ? { ...prev, image: url } : prev
-                                  )
-                                );
-                                e.currentTarget.value = "";
-                              }}
-                            />
-                          </div>
-                          <div>
-                            <label htmlFor="epPreset">
-                              Or choose built-in mockup
-                            </label>
-                            <select
-                              id="epPreset"
-                              value={
-                                MOCKUP_PRESETS.some(
-                                  ([u]) => u === (editProd.image || "")
-                                )
-                                  ? editProd.image || ""
-                                  : ""
-                              }
-                              onChange={(e) => {
-                                if (e.target.value) {
-                                  setEditProd({
-                                    ...editProd,
-                                    image: e.target.value,
-                                  });
-                                }
-                              }}
-                            >
-                              <option value="">Select mockup...</option>
-                              {MOCKUP_PRESETS.map(([u, label]) => (
-                                <option key={u} value={u}>
-                                  {label}
-                                </option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-
-                        {editProd.image ? (
-                          <div
-                            style={{
-                              display: "flex",
-                              alignItems: "center",
-                              gap: "12px",
-                            }}
-                          >
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img
-                              src={
-                                editProd.image.startsWith("/images/")
-                                  ? `${BASE_PATH}${editProd.image}`
-                                  : editProd.image
-                              }
-                              alt="Preview"
-                              style={{
-                                width: "64px",
-                                height: "64px",
-                                objectFit: "contain",
-                                border: "1px solid var(--line)",
-                                borderRadius: "8px",
-                                background: "#fff",
-                                padding: "4px",
-                              }}
-                            />
-                            <button
-                              type="button"
-                              className="btn btn-o btn-sm"
-                              onClick={() =>
-                                setEditProd({ ...editProd, image: "" })
-                              }
-                            >
-                              Clear image
-                            </button>
-                          </div>
-                        ) : null}
-
-                        <div>
-                          <label htmlFor="epDesc">Description</label>
-                          <textarea
-                            id="epDesc"
-                            rows={3}
-                            value={editProd.description}
-                            onChange={(e) =>
-                              setEditProd({
-                                ...editProd,
-                                description: e.target.value,
-                              })
-                            }
-                          />
-                        </div>
-
-                        <label className="check">
-                          <input
-                            type="checkbox"
-                            checked={editProd.enabled}
-                            onChange={(e) =>
-                              setEditProd({
-                                ...editProd,
-                                enabled: e.target.checked,
-                              })
-                            }
-                          />{" "}
-                          <span>Active</span>
-                        </label>
-
-                        <div>
-                          <button
-                            className="btn btn-p"
-                            type="submit"
-                            disabled={saving}
-                          >
-                            Save changes
-                          </button>
-                        </div>
-                      </form>
+                      renderProductForm({
+                        prefix: "ep",
+                        values: {
+                          name: editProd.name,
+                          krName: editProd.krName || "",
+                          category: editProd.category,
+                          subcategory: editProd.subcategory,
+                          brand: editProd.brand || "",
+                          sku: editProd.sku || "",
+                          moq: editProd.moq || "",
+                          image: editProd.image || "",
+                          description: editProd.description,
+                          enabled: editProd.enabled,
+                        },
+                        onChange: (patch) =>
+                          setEditProd((prev) =>
+                            prev ? { ...prev, ...patch } : prev
+                          ),
+                        onSubmit: handleSaveEditProduct,
+                        submitLabel: "Save Changes",
+                      })
                     ) : (
-                      <p className="muted" style={{ margin: 0 }}>
-                        Select a product from the left list to edit it.
-                      </p>
+                      <div className="card" style={{ padding: "36px", textAlign: "center" }}>
+                        <p className="muted" style={{ margin: 0 }}>
+                          Select a product from the left list to edit it.
+                        </p>
+                      </div>
                     )}
                   </div>
+                </div>
+              </section>
+            )}
+
+            {tab === "products-assign" && (
+              <section>
+                <div className="adm-head">
+                  <div>
+                    <span className="eyebrow">Product Management</span>
+                    <h2>Assign Category</h2>
+                  </div>
+                  <div className="adm-actions-row">
+                    <button
+                      type="button"
+                      className="btn btn-o btn-sm"
+                      onClick={() => setTab("products-all")}
+                    >
+                      ← All Products
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-o btn-sm"
+                      onClick={() => setTab("categories-all")}
+                    >
+                      <Tags size={15} /> All Categories
+                    </button>
+                  </div>
+                </div>
+
+                <div className="adm-toolbar">
+                  <div className="adm-toolbar-l">
+                    <div className="adm-search-wrap">
+                      <Search size={15} className="adm-search-ic" />
+                      <input
+                        type="search"
+                        className="adm-search-input"
+                        placeholder="Search products..."
+                        value={manageSearch}
+                        onChange={(e) => setManageSearch(e.target.value)}
+                      />
+                    </div>
+                    <select
+                      className="adm-select-sm"
+                      aria-label="Filter by current category"
+                      value={manageCatFilter}
+                      onChange={(e) => setManageCatFilter(e.target.value)}
+                    >
+                      <option value="all">All Current Categories</option>
+                      {(data.categories || []).map((c) => (
+                        <option key={c.slug} value={c.slug}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="adm-toolbar-r">
+                    <select
+                      className="adm-select-sm"
+                      aria-label="Target category"
+                      value={assignTargetCat}
+                      onChange={(e) => {
+                        const c = e.target.value;
+                        setAssignTargetCat(c);
+                        const subs = getSubOptions(c);
+                        setAssignTargetSub(subs[0]?.slug || "general");
+                      }}
+                    >
+                      {(data.categories || []).map((c) => (
+                        <option key={c.slug} value={c.slug}>
+                          Target: {c.name}
+                        </option>
+                      ))}
+                    </select>
+                    {getSubOptions(assignTargetCat).length > 0 ? (
+                      <select
+                        className="adm-select-sm"
+                        aria-label="Target subcategory"
+                        value={assignTargetSub}
+                        onChange={(e) => setAssignTargetSub(e.target.value)}
+                      >
+                        {getSubOptions(assignTargetCat).map((s) => (
+                          <option key={s.slug} value={s.slug}>
+                            {s.name}
+                          </option>
+                        ))}
+                      </select>
+                    ) : (
+                      <input
+                        type="text"
+                        className="adm-select-sm"
+                        style={{ width: "140px" }}
+                        placeholder="Subcategory"
+                        value={assignTargetSub}
+                        onChange={(e) => setAssignTargetSub(e.target.value)}
+                      />
+                    )}
+                    <button
+                      type="button"
+                      className="btn btn-p btn-sm"
+                      disabled={saving || assignSelectedProdIds.length === 0}
+                      onClick={async () => {
+                        await assignProductsToCategory(
+                          assignSelectedProdIds,
+                          assignTargetCat,
+                          assignTargetSub
+                        );
+                        setAssignSelectedProdIds([]);
+                      }}
+                    >
+                      Assign ({assignSelectedProdIds.length})
+                    </button>
+                  </div>
+                </div>
+
+                <div className="card" style={{ padding: 0, overflow: "auto" }}>
+                  {filteredProducts.length === 0 ? (
+                    <div style={{ padding: "36px", textAlign: "center" }}>
+                      <p className="muted" style={{ margin: 0 }}>
+                        No products match your filters.
+                      </p>
+                    </div>
+                  ) : (
+                    <table className="adm-table">
+                      <thead>
+                        <tr>
+                          <th style={{ width: "42px" }}>
+                            <input
+                              type="checkbox"
+                              aria-label="Select all visible products"
+                              checked={
+                                filteredProducts.length > 0 &&
+                                filteredProducts.every((p) =>
+                                  assignSelectedProdIds.includes(p.id)
+                                )
+                              }
+                              onChange={(e) => {
+                                if (e.target.checked) {
+                                  setAssignSelectedProdIds(
+                                    filteredProducts.map((p) => p.id)
+                                  );
+                                } else {
+                                  setAssignSelectedProdIds([]);
+                                }
+                              }}
+                            />
+                          </th>
+                          <th>Product</th>
+                          <th>Current Category</th>
+                          <th>Quick Reassign</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredProducts.map((p) => {
+                          const checked = assignSelectedProdIds.includes(p.id);
+                          return (
+                            <tr
+                              key={p.id}
+                              className={checked ? "selected" : undefined}
+                              onClick={() =>
+                                setAssignSelectedProdIds((prev) =>
+                                  prev.includes(p.id)
+                                    ? prev.filter((id) => id !== p.id)
+                                    : [...prev, p.id]
+                                )
+                              }
+                            >
+                              <td onClick={(e) => e.stopPropagation()}>
+                                <input
+                                  type="checkbox"
+                                  checked={checked}
+                                  aria-label={`Select ${p.name}`}
+                                  onChange={() =>
+                                    setAssignSelectedProdIds((prev) =>
+                                      prev.includes(p.id)
+                                        ? prev.filter((id) => id !== p.id)
+                                        : [...prev, p.id]
+                                    )
+                                  }
+                                />
+                              </td>
+                              <td>
+                                <div className="adm-prod-cell">
+                                  {p.image ? (
+                                    /* eslint-disable-next-line @next/next/no-img-element */
+                                    <img
+                                      src={resolveImageSrc(p.image)}
+                                      alt={p.name}
+                                      className="adm-thumb"
+                                    />
+                                  ) : (
+                                    <div className="adm-thumb-empty">
+                                      <ImageIcon size={18} />
+                                    </div>
+                                  )}
+                                  <div>
+                                    <b>{p.name}</b>
+                                    <div
+                                      className="muted"
+                                      style={{ fontSize: ".82rem" }}
+                                    >
+                                      {p.sku || "No SKU"}
+                                    </div>
+                                  </div>
+                                </div>
+                              </td>
+                              <td style={{ fontSize: ".88rem" }}>
+                                <b>{getCategoryName(p.category)}</b>
+                                <div
+                                  className="muted"
+                                  style={{ fontSize: ".8rem" }}
+                                >
+                                  {p.subcategory}
+                                </div>
+                              </td>
+                              <td onClick={(e) => e.stopPropagation()}>
+                                <select
+                                  className="adm-select-sm"
+                                  aria-label={`Assign category for ${p.name}`}
+                                  disabled={saving}
+                                  value={p.category}
+                                  onChange={(e) =>
+                                    assignProductsToCategory(
+                                      [p.id],
+                                      e.target.value
+                                    )
+                                  }
+                                >
+                                  {(data.categories || []).map((c) => (
+                                    <option key={c.slug} value={c.slug}>
+                                      {c.name}
+                                    </option>
+                                  ))}
+                                </select>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  )}
                 </div>
               </section>
             )}
@@ -1735,35 +2477,62 @@ export function AdminDashboard({
                     <span className="eyebrow">Product Management</span>
                     <h2>Disable or Delete Products</h2>
                   </div>
+                  <button
+                    type="button"
+                    className="btn btn-o btn-sm"
+                    onClick={() => setTab("products-all")}
+                  >
+                    ← All Products
+                  </button>
                 </div>
 
-                <div className="bfilter">
-                  <div className="chips">
-                    <button
-                      type="button"
-                      aria-pressed={manageCatFilter === "all"}
-                      onClick={() => setManageCatFilter("all")}
+                <div className="adm-toolbar">
+                  <div className="adm-toolbar-l">
+                    <div className="adm-search-wrap">
+                      <Search size={15} className="adm-search-ic" />
+                      <input
+                        type="search"
+                        className="adm-search-input"
+                        placeholder="Search product, SKU, brand..."
+                        value={manageSearch}
+                        onChange={(e) => setManageSearch(e.target.value)}
+                      />
+                    </div>
+                    <select
+                      className="adm-select-sm"
+                      aria-label="Filter by category"
+                      value={manageCatFilter}
+                      onChange={(e) => setManageCatFilter(e.target.value)}
                     >
-                      All Categories
-                    </button>
-                    {(data.categories || []).map((c) => (
-                      <button
-                        key={c.slug}
-                        type="button"
-                        aria-pressed={manageCatFilter === c.slug}
-                        onClick={() => setManageCatFilter(c.slug)}
-                      >
-                        {c.name}
-                      </button>
-                    ))}
+                      <option value="all">All Categories</option>
+                      {(data.categories || []).map((c) => (
+                        <option key={c.slug} value={c.slug}>
+                          {c.name}
+                        </option>
+                      ))}
+                    </select>
+                    <div className="adm-seg" role="group" aria-label="Status">
+                      {(["all", "active", "disabled"] as const).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          className={manageStatusFilter === st ? "active" : ""}
+                          onClick={() => setManageStatusFilter(st)}
+                        >
+                          {st === "all"
+                            ? "All"
+                            : st === "active"
+                              ? "Active"
+                              : "Disabled"}
+                        </button>
+                      ))}
+                    </div>
                   </div>
-                  <input
-                    type="search"
-                    placeholder="Search product, SKU, brand..."
-                    value={manageSearch}
-                    onChange={(e) => setManageSearch(e.target.value)}
-                    style={{ width: "260px", padding: "9px 14px" }}
-                  />
+                  <div className="adm-toolbar-r">
+                    <span className="muted" style={{ fontSize: ".84rem" }}>
+                      {filteredProducts.length} products
+                    </span>
+                  </div>
                 </div>
 
                 <div className="card" style={{ padding: 0, overflow: "auto" }}>
@@ -1788,15 +2557,31 @@ export function AdminDashboard({
                         {filteredProducts.map((p) => (
                           <tr key={p.id}>
                             <td>
-                              <b>{p.name}</b>
-                              {p.krName ? (
-                                <div
-                                  className="kr muted"
-                                  style={{ fontSize: ".82rem" }}
-                                >
-                                  {p.krName}
+                              <div className="adm-prod-cell">
+                                {p.image ? (
+                                  /* eslint-disable-next-line @next/next/no-img-element */
+                                  <img
+                                    src={resolveImageSrc(p.image)}
+                                    alt={p.name}
+                                    className="adm-thumb"
+                                  />
+                                ) : (
+                                  <div className="adm-thumb-empty">
+                                    <ImageIcon size={18} />
+                                  </div>
+                                )}
+                                <div>
+                                  <b>{p.name}</b>
+                                  {p.krName ? (
+                                    <div
+                                      className="kr muted"
+                                      style={{ fontSize: ".82rem" }}
+                                    >
+                                      {p.krName}
+                                    </div>
+                                  ) : null}
                                 </div>
-                              ) : null}
+                              </div>
                             </td>
                             <td style={{ fontSize: ".88rem" }}>
                               {getCategoryName(p.category)}
@@ -1814,10 +2599,10 @@ export function AdminDashboard({
                               </span>
                             </td>
                             <td>
-                              <div style={{ display: "flex", gap: "8px" }}>
+                              <div className="adm-actions-row">
                                 <button
                                   type="button"
-                                  className="btn btn-o btn-sm"
+                                  className="adm-icon-btn"
                                   disabled={saving}
                                   onClick={() =>
                                     patchStore(
@@ -1828,24 +2613,55 @@ export function AdminDashboard({
                                     )
                                   }
                                 >
-                                  {p.enabled ? "Disable" : "Enable"}
+                                  {p.enabled ? (
+                                    <>
+                                      <EyeOff size={13} /> Disable
+                                    </>
+                                  ) : (
+                                    <>
+                                      <Eye size={13} /> Enable
+                                    </>
+                                  )}
                                 </button>
-                                <button
-                                  type="button"
-                                  className="btn btn-ink btn-sm"
-                                  disabled={saving}
-                                  onClick={() => {
-                                    patchStore(
-                                      { action: "delete_product", id: p.id },
-                                      "Product deleted."
-                                    );
-                                    if (editProd?.id === p.id) {
-                                      setEditProd(null);
-                                    }
-                                  }}
-                                >
-                                  Delete
-                                </button>
+                                {confirmDeleteProdId === p.id ? (
+                                  <>
+                                    <button
+                                      type="button"
+                                      className="adm-icon-btn danger"
+                                      disabled={saving}
+                                      onClick={() => {
+                                        patchStore(
+                                          { action: "delete_product", id: p.id },
+                                          "Product deleted."
+                                        );
+                                        setConfirmDeleteProdId(null);
+                                        if (editProd?.id === p.id) {
+                                          setEditProd(null);
+                                        }
+                                      }}
+                                    >
+                                      Confirm Delete
+                                    </button>
+                                    <button
+                                      type="button"
+                                      className="adm-icon-btn"
+                                      onClick={() =>
+                                        setConfirmDeleteProdId(null)
+                                      }
+                                    >
+                                      Cancel
+                                    </button>
+                                  </>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className="adm-icon-btn danger"
+                                    disabled={saving}
+                                    onClick={() => setConfirmDeleteProdId(p.id)}
+                                  >
+                                    <Trash2 size={13} /> Delete
+                                  </button>
+                                )}
                               </div>
                             </td>
                           </tr>
@@ -1857,49 +2673,190 @@ export function AdminDashboard({
               </section>
             )}
 
-            {tab === "products-categories" && (
+            {tab === "categories-all" && (
               <section>
                 <div className="adm-head">
                   <div>
-                    <span className="eyebrow">Product Management</span>
-                    <h2>Product Categories</h2>
+                    <span className="eyebrow">Categories</span>
+                    <h2>All Categories</h2>
                   </div>
-                  {catEditingId ? (
+                  <div className="adm-actions-row">
                     <button
                       type="button"
                       className="btn btn-o btn-sm"
-                      onClick={resetCategoryForm}
+                      onClick={() => setTab("products-all")}
                     >
-                      + New category
+                      <Package size={15} /> All Products
                     </button>
-                  ) : null}
+                    <button
+                      type="button"
+                      className="btn btn-p btn-sm"
+                      onClick={() => {
+                        resetCategoryForm();
+                        setTab("categories-create");
+                      }}
+                    >
+                      <Plus size={15} /> Create Category
+                    </button>
+                  </div>
                 </div>
 
-                <div className="adm-split">
-                  <div className="card" style={{ padding: 0, overflow: "auto" }}>
-                    {(data.categories || []).length === 0 ? (
-                      <div style={{ padding: "36px", textAlign: "center" }}>
-                        <p className="muted" style={{ margin: 0 }}>
-                          No categories yet. Create one on the right.
-                        </p>
-                      </div>
-                    ) : (
-                      <table className="adm-table">
-                        <thead>
-                          <tr>
-                            <th>Category</th>
-                            <th>Slug</th>
-                            <th>Status</th>
-                            <th>Actions</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {(data.categories || []).map((c) => (
+                <div className="adm-mini-stats">
+                  <div className="adm-mini-stat">
+                    <div>
+                      <small>Total Categories</small>
+                      <b>{(data.categories || []).length}</b>
+                    </div>
+                    <span className="adm-mini-ic">
+                      <Tags size={18} />
+                    </span>
+                  </div>
+                  <div className="adm-mini-stat">
+                    <div>
+                      <small>Active</small>
+                      <b>
+                        {(data.categories || []).filter((c) => c.enabled).length}
+                      </b>
+                    </div>
+                    <span
+                      className="adm-mini-ic"
+                      style={{ color: "#166534", background: "#DCFCE7" }}
+                    >
+                      <CheckCircle2 size={18} />
+                    </span>
+                  </div>
+                  <div className="adm-mini-stat">
+                    <div>
+                      <small>Disabled</small>
+                      <b>
+                        {
+                          (data.categories || []).filter((c) => !c.enabled)
+                            .length
+                        }
+                      </b>
+                    </div>
+                    <span
+                      className="adm-mini-ic"
+                      style={{ color: "#555", background: "#F2F2F2" }}
+                    >
+                      <XCircle size={18} />
+                    </span>
+                  </div>
+                  <div className="adm-mini-stat">
+                    <div>
+                      <small>Total Products</small>
+                      <b>{data.products.length}</b>
+                    </div>
+                    <span className="adm-mini-ic">
+                      <Package size={18} />
+                    </span>
+                  </div>
+                </div>
+
+                <div className="adm-toolbar">
+                  <div className="adm-toolbar-l">
+                    <div className="adm-search-wrap">
+                      <Search size={15} className="adm-search-ic" />
+                      <input
+                        type="search"
+                        className="adm-search-input"
+                        placeholder="Search categories by name or slug..."
+                        value={catSearch}
+                        onChange={(e) => setCatSearch(e.target.value)}
+                      />
+                    </div>
+                    <div className="adm-seg" role="group" aria-label="Status">
+                      {(["all", "active", "disabled"] as const).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          className={catStatusFilter === st ? "active" : ""}
+                          onClick={() => setCatStatusFilter(st)}
+                        >
+                          {st === "all"
+                            ? "All"
+                            : st === "active"
+                              ? "Active"
+                              : "Disabled"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="adm-toolbar-r">
+                    <span className="muted" style={{ fontSize: ".84rem" }}>
+                      Showing {filteredCategories.length} of{" "}
+                      {(data.categories || []).length}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="card" style={{ padding: 0, overflow: "auto" }}>
+                  {filteredCategories.length === 0 ? (
+                    <div style={{ padding: "48px 24px", textAlign: "center" }}>
+                      <Tags
+                        size={32}
+                        style={{ color: "var(--muted)", marginBottom: "10px" }}
+                      />
+                      <p style={{ fontWeight: 600, margin: "0 0 6px" }}>
+                        {(data.categories || []).length === 0
+                          ? "No categories created yet"
+                          : "No categories match your filters"}
+                      </p>
+                      <p
+                        className="muted"
+                        style={{ margin: "0 0 16px", fontSize: ".9rem" }}
+                      >
+                        {(data.categories || []).length === 0
+                          ? "Create your first category to organize products."
+                          : "Try clearing your search or status filter."}
+                      </p>
+                      {(data.categories || []).length === 0 ? (
+                        <button
+                          type="button"
+                          className="btn btn-p btn-sm"
+                          onClick={() => {
+                            resetCategoryForm();
+                            setTab("categories-create");
+                          }}
+                        >
+                          <Plus size={15} /> Create first category
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-o btn-sm"
+                          onClick={() => {
+                            setCatSearch("");
+                            setCatStatusFilter("all");
+                          }}
+                        >
+                          Reset filters
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <table className="adm-table">
+                      <thead>
+                        <tr>
+                          <th>Category</th>
+                          <th>Slug</th>
+                          <th>Products</th>
+                          <th>Status</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredCategories.map((c) => {
+                          const prodCount = data.products.filter(
+                            (p) => p.category === c.slug
+                          ).length;
+                          return (
                             <tr
                               key={c.id}
-                              className={
-                                catEditingId === c.id ? "selected" : undefined
-                              }
+                              onClick={() => {
+                                loadCategoryForEdit(c);
+                                setTab("categories-edit");
+                              }}
                             >
                               <td>
                                 <b>{c.name}</b>
@@ -1912,7 +2869,15 @@ export function AdminDashboard({
                                   </div>
                                 ) : null}
                               </td>
-                              <td style={{ fontSize: ".86rem" }}>{c.slug}</td>
+                              <td>
+                                <span className="adm-slug-tag">{c.slug}</span>
+                              </td>
+                              <td style={{ fontSize: ".88rem" }}>
+                                <b>{prodCount}</b>{" "}
+                                <span className="muted">
+                                  {prodCount === 1 ? "product" : "products"}
+                                </span>
+                              </td>
                               <td>
                                 <span
                                   className={`adm-pill ${c.enabled ? "st-replied" : "st-archived"}`}
@@ -1920,18 +2885,21 @@ export function AdminDashboard({
                                   {c.enabled ? "Active" : "Disabled"}
                                 </span>
                               </td>
-                              <td>
-                                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                              <td onClick={(e) => e.stopPropagation()}>
+                                <div className="adm-actions-row">
                                   <button
                                     type="button"
-                                    className="btn btn-o btn-sm"
-                                    onClick={() => loadCategoryForEdit(c)}
+                                    className="adm-icon-btn"
+                                    onClick={() => {
+                                      loadCategoryForEdit(c);
+                                      setTab("categories-edit");
+                                    }}
                                   >
-                                    Edit
+                                    <Pencil size={13} /> Edit
                                   </button>
                                   <button
                                     type="button"
-                                    className="btn btn-o btn-sm"
+                                    className="adm-icon-btn"
                                     disabled={saving}
                                     onClick={() =>
                                       patchStore(
@@ -1942,110 +2910,775 @@ export function AdminDashboard({
                                       )
                                     }
                                   >
-                                    {c.enabled ? "Disable" : "Enable"}
+                                    {c.enabled ? (
+                                      <>
+                                        <EyeOff size={13} /> Disable
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Eye size={13} /> Enable
+                                      </>
+                                    )}
                                   </button>
-                                  <button
-                                    type="button"
-                                    className="btn btn-ink btn-sm"
-                                    disabled={saving}
-                                    onClick={() => {
-                                      patchStore(
-                                        { action: "delete_category", id: c.id },
-                                        "Category deleted."
-                                      );
-                                      if (catEditingId === c.id) {
-                                        resetCategoryForm();
+                                  {confirmDeleteCatId === c.id ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        className="adm-icon-btn danger"
+                                        disabled={saving}
+                                        onClick={() => {
+                                          patchStore(
+                                            {
+                                              action: "delete_category",
+                                              id: c.id,
+                                            },
+                                            "Category deleted."
+                                          );
+                                          setConfirmDeleteCatId(null);
+                                          if (catEditingId === c.id) {
+                                            resetCategoryForm();
+                                          }
+                                        }}
+                                      >
+                                        Confirm
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="adm-icon-btn"
+                                        onClick={() =>
+                                          setConfirmDeleteCatId(null)
+                                        }
+                                      >
+                                        Cancel
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      className="adm-icon-btn danger"
+                                      aria-label={`Delete ${c.name}`}
+                                      onClick={() =>
+                                        setConfirmDeleteCatId(c.id)
                                       }
-                                    }}
-                                  >
-                                    Delete
-                                  </button>
+                                    >
+                                      <Trash2 size={13} />
+                                    </button>
+                                  )}
                                 </div>
                               </td>
                             </tr>
-                          ))}
-                        </tbody>
-                      </table>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  )}
+                </div>
+              </section>
+            )}
+
+            {tab === "categories-create" && (
+              <section>
+                <div className="adm-head">
+                  <div>
+                    <span className="eyebrow">Categories</span>
+                    <h2>Create Category</h2>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-o btn-sm"
+                    onClick={() => setTab("categories-all")}
+                  >
+                    ← All Categories
+                  </button>
+                </div>
+
+                <div style={{ maxWidth: "760px" }}>
+                  {renderCategoryForm("create")}
+                </div>
+              </section>
+            )}
+
+            {tab === "categories-edit" && (
+              <section>
+                <div className="adm-head">
+                  <div>
+                    <span className="eyebrow">Categories</span>
+                    <h2>Edit Categories</h2>
+                  </div>
+                  <div className="adm-actions-row">
+                    <button
+                      type="button"
+                      className="btn btn-o btn-sm"
+                      onClick={() => setTab("categories-all")}
+                    >
+                      ← All Categories
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-p btn-sm"
+                      onClick={() => {
+                        resetCategoryForm();
+                        setTab("categories-create");
+                      }}
+                    >
+                      <Plus size={15} /> Create Category
+                    </button>
+                  </div>
+                </div>
+
+                <div
+                  style={{
+                    display: "grid",
+                    gridTemplateColumns: "340px 1fr",
+                    gap: "20px",
+                    alignItems: "start",
+                  }}
+                >
+                  <div className="card" style={{ padding: "16px" }}>
+                    <div
+                      className="adm-section-head"
+                      style={{ marginBottom: "12px" }}
+                    >
+                      <div>
+                        <h3>Select Category</h3>
+                        <small>{(data.categories || []).length} total</small>
+                      </div>
+                    </div>
+
+                    <div
+                      className="adm-search-wrap"
+                      style={{ maxWidth: "none", marginBottom: "12px" }}
+                    >
+                      <Search size={15} className="adm-search-ic" />
+                      <input
+                        type="search"
+                        className="adm-search-input"
+                        placeholder="Filter categories..."
+                        value={catSearch}
+                        onChange={(e) => setCatSearch(e.target.value)}
+                      />
+                    </div>
+
+                    {(data.categories || []).length === 0 ? (
+                      <p className="muted" style={{ margin: 0, fontSize: ".9rem" }}>
+                        No categories yet. Create one first.
+                      </p>
+                    ) : (
+                      <div
+                        className="adm-list"
+                        style={{ maxHeight: "520px", overflowY: "auto" }}
+                      >
+                        {(data.categories || [])
+                          .filter((c) => {
+                            if (!catSearch.trim()) return true;
+                            const q = catSearch.trim().toLowerCase();
+                            return `${c.name} ${c.kr || ""} ${c.slug}`
+                              .toLowerCase()
+                              .includes(q);
+                          })
+                          .map((c) => {
+                            const prodCount = data.products.filter(
+                              (p) => p.category === c.slug
+                            ).length;
+                            return (
+                              <div
+                                key={c.id}
+                                className={`adm-list-row${catEditingId === c.id ? " selected" : ""}`}
+                                style={{
+                                  cursor: "pointer",
+                                  padding: "10px 12px",
+                                  borderColor:
+                                    catEditingId === c.id
+                                      ? "var(--persimmon)"
+                                      : undefined,
+                                  background:
+                                    catEditingId === c.id
+                                      ? "#FFF8F9"
+                                      : undefined,
+                                }}
+                                onClick={() => loadCategoryForEdit(c)}
+                              >
+                                <div style={{ minWidth: 0 }}>
+                                  <b
+                                    style={{
+                                      display: "block",
+                                      fontSize: ".9rem",
+                                    }}
+                                  >
+                                    {c.name}
+                                  </b>
+                                  <div
+                                    className="muted"
+                                    style={{ fontSize: ".78rem" }}
+                                  >
+                                    {c.slug} · {prodCount} products
+                                  </div>
+                                </div>
+                                <span
+                                  className={`adm-pill ${c.enabled ? "st-replied" : "st-archived"}`}
+                                  style={{ fontSize: ".68rem", flexShrink: 0 }}
+                                >
+                                  {c.enabled ? "Active" : "Off"}
+                                </span>
+                              </div>
+                            );
+                          })}
+                      </div>
                     )}
                   </div>
 
-                  <form className="card fs" onSubmit={handleSaveCategory}>
-                    <h3 style={{ margin: 0 }}>
-                      {catEditingId ? "Edit Category" : "Create Category"}
-                    </h3>
-                    <div className="f2">
-                      <div>
-                        <label htmlFor="catName">Category name</label>
-                        <input
-                          id="catName"
-                          required
-                          value={catName}
-                          onChange={(e) => setCatName(e.target.value)}
-                          placeholder="e.g. Korean Home & Lifestyle"
-                        />
-                      </div>
-                      <div>
-                        <label htmlFor="catKr">
-                          Korean label <span className="hint">(optional)</span>
-                        </label>
-                        <input
-                          id="catKr"
-                          value={catKr}
-                          onChange={(e) => setCatKr(e.target.value)}
-                          placeholder="e.g. 리빙"
-                        />
-                      </div>
-                    </div>
-                    <div>
-                      <label htmlFor="catSlug">
-                        Slug <span className="hint">(auto-generated if empty)</span>
-                      </label>
-                      <input
-                        id="catSlug"
-                        value={catSlug}
-                        onChange={(e) => setCatSlug(e.target.value)}
-                        placeholder="e.g. home-lifestyle"
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="catLead">Lead summary</label>
-                      <textarea
-                        id="catLead"
-                        rows={2}
-                        value={catLead}
-                        onChange={(e) => setCatLead(e.target.value)}
-                        placeholder="Short description of this category..."
-                      />
-                    </div>
-                    <div>
-                      <label htmlFor="catIntro">
-                        Intro <span className="hint">(optional)</span>
-                      </label>
-                      <textarea
-                        id="catIntro"
-                        rows={2}
-                        value={catIntro}
-                        onChange={(e) => setCatIntro(e.target.value)}
-                      />
-                    </div>
-                    <label className="check">
-                      <input
-                        type="checkbox"
-                        checked={catEnabled}
-                        onChange={(e) => setCatEnabled(e.target.checked)}
-                      />{" "}
-                      <span>Active</span>
-                    </label>
-                    <div>
-                      <button
-                        className="btn btn-p"
-                        type="submit"
-                        disabled={saving}
+                  <div>
+                    {catEditingId ? (
+                      renderCategoryForm("edit")
+                    ) : (
+                      <div
+                        className="card"
+                        style={{ padding: "40px 24px", textAlign: "center" }}
                       >
-                        {catEditingId ? "Update category" : "Create category"}
-                      </button>
+                        <Tags
+                          size={28}
+                          style={{ color: "var(--muted)", marginBottom: "8px" }}
+                        />
+                        <p className="muted" style={{ margin: 0 }}>
+                          Select a category from the left list to edit its
+                          details.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </section>
+            )}
+
+            {tab === "categories-assign" && (
+              <section>
+                <div className="adm-head">
+                  <div>
+                    <span className="eyebrow">Categories</span>
+                    <h2>Assign Products</h2>
+                  </div>
+                  <div className="adm-actions-row">
+                    <button
+                      type="button"
+                      className="btn btn-o btn-sm"
+                      onClick={() => setTab("categories-all")}
+                    >
+                      ← All Categories
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-p btn-sm"
+                      onClick={() => {
+                        resetCategoryForm();
+                        setTab("categories-create");
+                      }}
+                    >
+                      <Plus size={15} /> Create Category
+                    </button>
+                  </div>
+                </div>
+
+                {(() => {
+                  const categoriesList = data.categories || [];
+                  const activeCatSlug =
+                    assignCatSlug &&
+                    categoriesList.some((c) => c.slug === assignCatSlug)
+                      ? assignCatSlug
+                      : categoriesList[0]?.slug || "";
+                  const activeCatObj = categoriesList.find(
+                    (c) => c.slug === activeCatSlug
+                  );
+
+                  const catProducts = data.products.filter((p) => {
+                    const inCat = p.category === activeCatSlug;
+                    if (assignProdFilterMode === "assigned" && !inCat)
+                      return false;
+                    if (assignProdFilterMode === "unassigned" && inCat)
+                      return false;
+                    if (assignProdSearch.trim()) {
+                      const q = assignProdSearch.trim().toLowerCase();
+                      const hay =
+                        `${p.name} ${p.krName || ""} ${p.sku || ""} ${p.brand || ""}`.toLowerCase();
+                      if (!hay.includes(q)) return false;
+                    }
+                    return true;
+                  });
+
+                  return (
+                    <div
+                      style={{
+                        display: "grid",
+                        gridTemplateColumns: "320px 1fr",
+                        gap: "20px",
+                        alignItems: "start",
+                      }}
+                    >
+                      <div className="card" style={{ padding: "16px" }}>
+                        <div
+                          className="adm-section-head"
+                          style={{ marginBottom: "12px" }}
+                        >
+                          <div>
+                            <h3>Select Category</h3>
+                            <small>{categoriesList.length} categories</small>
+                          </div>
+                        </div>
+
+                        {categoriesList.length === 0 ? (
+                          <p
+                            className="muted"
+                            style={{ margin: 0, fontSize: ".9rem" }}
+                          >
+                            No categories yet. Create one first.
+                          </p>
+                        ) : (
+                          <div
+                            className="adm-list"
+                            style={{ maxHeight: "540px", overflowY: "auto" }}
+                          >
+                            {categoriesList.map((c) => {
+                              const count = data.products.filter(
+                                (p) => p.category === c.slug
+                              ).length;
+                              const isSelected = activeCatSlug === c.slug;
+                              return (
+                                <div
+                                  key={c.id}
+                                  className={`adm-list-row${isSelected ? " selected" : ""}`}
+                                  style={{
+                                    cursor: "pointer",
+                                    padding: "10px 12px",
+                                    borderColor: isSelected
+                                      ? "var(--persimmon)"
+                                      : undefined,
+                                    background: isSelected
+                                      ? "#FFF8F9"
+                                      : undefined,
+                                  }}
+                                  onClick={() => {
+                                    setAssignCatSlug(c.slug);
+                                    setAssignSelectedProdIds([]);
+                                  }}
+                                >
+                                  <div style={{ minWidth: 0 }}>
+                                    <b
+                                      style={{
+                                        display: "block",
+                                        fontSize: ".9rem",
+                                      }}
+                                    >
+                                      {c.name}
+                                    </b>
+                                    <div
+                                      className="muted"
+                                      style={{ fontSize: ".78rem" }}
+                                    >
+                                      {c.slug}
+                                    </div>
+                                  </div>
+                                  <span className="adm-slug-tag">
+                                    {count}
+                                  </span>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
+
+                      <div>
+                        {!activeCatObj ? (
+                          <div
+                            className="card"
+                            style={{ padding: "36px", textAlign: "center" }}
+                          >
+                            <p className="muted" style={{ margin: 0 }}>
+                              Create a category first to assign products.
+                            </p>
+                          </div>
+                        ) : (
+                          <>
+                            <div className="adm-toolbar">
+                              <div className="adm-toolbar-l">
+                                <div className="adm-search-wrap">
+                                  <Search
+                                    size={15}
+                                    className="adm-search-ic"
+                                  />
+                                  <input
+                                    type="search"
+                                    className="adm-search-input"
+                                    placeholder="Search products..."
+                                    value={assignProdSearch}
+                                    onChange={(e) =>
+                                      setAssignProdSearch(e.target.value)
+                                    }
+                                  />
+                                </div>
+                                <div
+                                  className="adm-seg"
+                                  role="group"
+                                  aria-label="Filter products"
+                                >
+                                  {(
+                                    [
+                                      ["all", "All"],
+                                      ["assigned", "In Category"],
+                                      ["unassigned", "Other"],
+                                    ] as const
+                                  ).map(([mode, label]) => (
+                                    <button
+                                      key={mode}
+                                      type="button"
+                                      className={
+                                        assignProdFilterMode === mode
+                                          ? "active"
+                                          : ""
+                                      }
+                                      onClick={() =>
+                                        setAssignProdFilterMode(mode)
+                                      }
+                                    >
+                                      {label}
+                                    </button>
+                                  ))}
+                                </div>
+                              </div>
+                              <div className="adm-toolbar-r">
+                                <button
+                                  type="button"
+                                  className="btn btn-p btn-sm"
+                                  disabled={
+                                    saving ||
+                                    assignSelectedProdIds.length === 0
+                                  }
+                                  onClick={async () => {
+                                    await assignProductsToCategory(
+                                      assignSelectedProdIds,
+                                      activeCatObj.slug
+                                    );
+                                    setAssignSelectedProdIds([]);
+                                  }}
+                                >
+                                  Assign Selected to {activeCatObj.name} (
+                                  {assignSelectedProdIds.length})
+                                </button>
+                              </div>
+                            </div>
+
+                            <div
+                              className="card"
+                              style={{ padding: 0, overflow: "auto" }}
+                            >
+                              {catProducts.length === 0 ? (
+                                <div
+                                  style={{
+                                    padding: "36px",
+                                    textAlign: "center",
+                                  }}
+                                >
+                                  <p className="muted" style={{ margin: 0 }}>
+                                    No products match your filters.
+                                  </p>
+                                </div>
+                              ) : (
+                                <table className="adm-table">
+                                  <thead>
+                                    <tr>
+                                      <th style={{ width: "42px" }}></th>
+                                      <th>Product</th>
+                                      <th>Current Category</th>
+                                      <th>Action</th>
+                                    </tr>
+                                  </thead>
+                                  <tbody>
+                                    {catProducts.map((p) => {
+                                      const inThisCat =
+                                        p.category === activeCatObj.slug;
+                                      const checked =
+                                        assignSelectedProdIds.includes(p.id);
+                                      return (
+                                        <tr
+                                          key={p.id}
+                                          className={
+                                            checked ? "selected" : undefined
+                                          }
+                                        >
+                                          <td>
+                                            <input
+                                              type="checkbox"
+                                              disabled={inThisCat}
+                                              checked={inThisCat || checked}
+                                              aria-label={`Select ${p.name}`}
+                                              onChange={() =>
+                                                setAssignSelectedProdIds(
+                                                  (prev) =>
+                                                    prev.includes(p.id)
+                                                      ? prev.filter(
+                                                          (id) => id !== p.id
+                                                        )
+                                                      : [...prev, p.id]
+                                                )
+                                              }
+                                            />
+                                          </td>
+                                          <td>
+                                            <div className="adm-prod-cell">
+                                              {p.image ? (
+                                                /* eslint-disable-next-line @next/next/no-img-element */
+                                                <img
+                                                  src={resolveImageSrc(p.image)}
+                                                  alt={p.name}
+                                                  className="adm-thumb"
+                                                />
+                                              ) : (
+                                                <div className="adm-thumb-empty">
+                                                  <ImageIcon size={18} />
+                                                </div>
+                                              )}
+                                              <div>
+                                                <b>{p.name}</b>
+                                                <div
+                                                  className="muted"
+                                                  style={{ fontSize: ".82rem" }}
+                                                >
+                                                  {p.sku || "No SKU"}
+                                                </div>
+                                              </div>
+                                            </div>
+                                          </td>
+                                          <td style={{ fontSize: ".88rem" }}>
+                                            {inThisCat ? (
+                                              <span className="adm-pill st-replied">
+                                                In {activeCatObj.name}
+                                              </span>
+                                            ) : (
+                                              <span className="muted">
+                                                {getCategoryName(p.category)}
+                                              </span>
+                                            )}
+                                          </td>
+                                          <td>
+                                            {inThisCat ? (
+                                              <span
+                                                className="muted"
+                                                style={{ fontSize: ".82rem" }}
+                                              >
+                                                Assigned
+                                              </span>
+                                            ) : (
+                                              <button
+                                                type="button"
+                                                className="adm-icon-btn"
+                                                disabled={saving}
+                                                onClick={() =>
+                                                  assignProductsToCategory(
+                                                    [p.id],
+                                                    activeCatObj.slug
+                                                  )
+                                                }
+                                              >
+                                                <Plus size={13} /> Assign here
+                                              </button>
+                                            )}
+                                          </td>
+                                        </tr>
+                                      );
+                                    })}
+                                  </tbody>
+                                </table>
+                              )}
+                            </div>
+                          </>
+                        )}
+                      </div>
                     </div>
-                  </form>
+                  );
+                })()}
+              </section>
+            )}
+
+            {tab === "categories-delete" && (
+              <section>
+                <div className="adm-head">
+                  <div>
+                    <span className="eyebrow">Categories</span>
+                    <h2>Delete Categories</h2>
+                  </div>
+                  <button
+                    type="button"
+                    className="btn btn-o btn-sm"
+                    onClick={() => setTab("categories-all")}
+                  >
+                    ← All Categories
+                  </button>
+                </div>
+
+                <div className="adm-toolbar">
+                  <div className="adm-toolbar-l">
+                    <div className="adm-search-wrap">
+                      <Search size={15} className="adm-search-ic" />
+                      <input
+                        type="search"
+                        className="adm-search-input"
+                        placeholder="Search categories..."
+                        value={catSearch}
+                        onChange={(e) => setCatSearch(e.target.value)}
+                      />
+                    </div>
+                    <div className="adm-seg" role="group" aria-label="Status">
+                      {(["all", "active", "disabled"] as const).map((st) => (
+                        <button
+                          key={st}
+                          type="button"
+                          className={catStatusFilter === st ? "active" : ""}
+                          onClick={() => setCatStatusFilter(st)}
+                        >
+                          {st === "all"
+                            ? "All"
+                            : st === "active"
+                              ? "Active"
+                              : "Disabled"}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div className="adm-toolbar-r">
+                    <span className="muted" style={{ fontSize: ".84rem" }}>
+                      {filteredCategories.length} categories
+                    </span>
+                  </div>
+                </div>
+
+                <div className="card" style={{ padding: 0, overflow: "auto" }}>
+                  {filteredCategories.length === 0 ? (
+                    <div style={{ padding: "36px", textAlign: "center" }}>
+                      <p className="muted" style={{ margin: 0 }}>
+                        No categories match your filters.
+                      </p>
+                    </div>
+                  ) : (
+                    <table className="adm-table">
+                      <thead>
+                        <tr>
+                          <th>Category</th>
+                          <th>Slug</th>
+                          <th>Products</th>
+                          <th>Status</th>
+                          <th>Actions</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {filteredCategories.map((c) => {
+                          const prodCount = data.products.filter(
+                            (p) => p.category === c.slug
+                          ).length;
+                          return (
+                            <tr key={c.id}>
+                              <td>
+                                <b>{c.name}</b>
+                                {c.kr ? (
+                                  <div
+                                    className="kr muted"
+                                    style={{ fontSize: ".82rem" }}
+                                  >
+                                    {c.kr}
+                                  </div>
+                                ) : null}
+                              </td>
+                              <td>
+                                <span className="adm-slug-tag">{c.slug}</span>
+                              </td>
+                              <td style={{ fontSize: ".88rem" }}>
+                                <b>{prodCount}</b>{" "}
+                                <span className="muted">
+                                  {prodCount === 1 ? "product" : "products"}
+                                </span>
+                              </td>
+                              <td>
+                                <span
+                                  className={`adm-pill ${c.enabled ? "st-replied" : "st-archived"}`}
+                                >
+                                  {c.enabled ? "Active" : "Disabled"}
+                                </span>
+                              </td>
+                              <td>
+                                <div className="adm-actions-row">
+                                  <button
+                                    type="button"
+                                    className="adm-icon-btn"
+                                    disabled={saving}
+                                    onClick={() =>
+                                      patchStore(
+                                        { action: "toggle_category", id: c.id },
+                                        c.enabled
+                                          ? "Category disabled."
+                                          : "Category enabled."
+                                      )
+                                    }
+                                  >
+                                    {c.enabled ? (
+                                      <>
+                                        <EyeOff size={13} /> Disable
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Eye size={13} /> Enable
+                                      </>
+                                    )}
+                                  </button>
+                                  {confirmDeleteCatId === c.id ? (
+                                    <>
+                                      <button
+                                        type="button"
+                                        className="adm-icon-btn danger"
+                                        disabled={saving}
+                                        onClick={() => {
+                                          patchStore(
+                                            {
+                                              action: "delete_category",
+                                              id: c.id,
+                                            },
+                                            "Category deleted."
+                                          );
+                                          setConfirmDeleteCatId(null);
+                                          if (catEditingId === c.id) {
+                                            resetCategoryForm();
+                                          }
+                                        }}
+                                      >
+                                        Confirm Delete
+                                      </button>
+                                      <button
+                                        type="button"
+                                        className="adm-icon-btn"
+                                        onClick={() =>
+                                          setConfirmDeleteCatId(null)
+                                        }
+                                      >
+                                        Cancel
+                                      </button>
+                                    </>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      className="adm-icon-btn danger"
+                                      disabled={saving}
+                                      onClick={() =>
+                                        setConfirmDeleteCatId(c.id)
+                                      }
+                                    >
+                                      <Trash2 size={13} /> Delete
+                                    </button>
+                                  )}
+                                </div>
+                              </td>
+                            </tr>
+                          );
+                        })}
+                      </tbody>
+                    </table>
+                  )}
                 </div>
               </section>
             )}

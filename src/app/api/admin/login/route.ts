@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
-import { getBackendUrl, SESSION_COOKIE } from "@/lib/adminAuth";
+import {
+  getBackendUrl,
+  SESSION_COOKIE,
+  SESSION_MAX_AGE_SECONDS,
+} from "@/lib/adminAuth";
 
 export async function POST(req: Request) {
   try {
@@ -14,6 +18,7 @@ export async function POST(req: Request) {
       body: JSON.stringify({
         username: (body.username || "").trim(),
         password: body.password || "",
+        expiresIn: "30d",
       }),
     });
 
@@ -31,13 +36,17 @@ export async function POST(req: Request) {
       );
     }
 
+    const isHttps =
+      req.headers.get("x-forwarded-proto") === "https" ||
+      req.url.startsWith("https://");
+
     const res = NextResponse.json({ ok: true, username: data.username });
     res.cookies.set(SESSION_COOKIE, data.token, {
       httpOnly: true,
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7,
-      secure: process.env.NODE_ENV === "production",
+      maxAge: SESSION_MAX_AGE_SECONDS,
+      secure: isHttps,
     });
     return res;
   } catch {
