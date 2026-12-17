@@ -30,6 +30,7 @@ export function Header() {
 
   const ddRef = useRef<HTMLDivElement>(null);
   const hoverFlagRef = useRef(false);
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuBtnRef = useRef<HTMLButtonElement>(null);
   const menuCloseRef = useRef<HTMLButtonElement>(null);
   const mnavRef = useRef<HTMLDivElement>(null);
@@ -77,6 +78,10 @@ export function Header() {
 
   const handleMouseEnter = () => {
     if (!isDesktopHover()) return;
+    if (closeTimerRef.current) {
+      clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
     hoverFlagRef.current = true;
     setTimeout(() => {
       hoverFlagRef.current = false;
@@ -86,7 +91,10 @@ export function Header() {
 
   const handleMouseLeave = () => {
     if (!isDesktopHover()) return;
-    setMegaOpen(false);
+    if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
+    closeTimerRef.current = setTimeout(() => {
+      setMegaOpen(false);
+    }, 180);
   };
 
   const handleDdButtonClick = () => {

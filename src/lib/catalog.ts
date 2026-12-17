@@ -22,6 +22,7 @@ export interface Subcategory {
   name: string;
   kr: string;
   art: ArtKey;
+  mockup?: string;
   desc: string;
   types: string[];
 }
@@ -51,6 +52,7 @@ export const CATS: Record<CategoryKey, CategoryData> = {
         name: "Face Cleansers",
         kr: "클렌저",
         art: "cleanser",
+        mockup: "/images/products/clean-it-zero-balm.png",
         desc: "Foam, gel and oil cleansers, including the double-cleanse step K-beauty is known for.",
         types: [
           "Foam cleansers",
@@ -64,6 +66,7 @@ export const CATS: Record<CategoryKey, CategoryData> = {
         name: "Toners",
         kr: "토너",
         art: "toner",
+        mockup: "/images/products/dive-in-toner.png",
         desc: "Hydrating and balancing toners that prep skin after cleansing.",
         types: ["Hydrating toners", "Exfoliating toners", "Toner pads"],
       },
@@ -72,6 +75,7 @@ export const CATS: Record<CategoryKey, CategoryData> = {
         name: "Serums & Essences",
         kr: "세럼",
         art: "serum",
+        mockup: "/images/products/snail-96-essence.png",
         desc: "Lightweight, targeted treatments, often the step shoppers come to Korean skincare for.",
         types: ["Essences", "Serums", "Ampoules"],
       },
@@ -80,6 +84,7 @@ export const CATS: Record<CategoryKey, CategoryData> = {
         name: "Moisturisers",
         kr: "크림",
         art: "cream",
+        mockup: "/images/products/zero-pore-cream.jpg",
         desc: "Gel creams for humid weather and richer creams for dry seasons.",
         types: ["Gel creams", "Barrier creams", "Sleeping masks"],
       },
@@ -96,6 +101,7 @@ export const CATS: Record<CategoryKey, CategoryData> = {
         name: "Sheet Masks",
         kr: "마스크",
         art: "mask",
+        mockup: "/images/products/bio-collagen-mask.png",
         desc: "Single-use masks that work well for gifting, trial packs and impulse buys.",
         types: ["Sheet masks", "Wash-off masks", "Patches"],
       },
@@ -104,8 +110,9 @@ export const CATS: Record<CategoryKey, CategoryData> = {
         name: "Beauty & Personal Care",
         kr: "쿠션",
         art: "care",
-        desc: "Cushion compacts, lip care, hair and body care.",
-        types: ["Cushion compacts", "Lip care", "Hair care", "Body care"],
+        mockup: "/images/products/pdrn-facial-mist.jpg",
+        desc: "Cushion compacts, facial mists, lip care, hair and body care.",
+        types: ["Cushion compacts", "Facial mists", "Lip care", "Hair care", "Body care"],
       },
     ],
   },

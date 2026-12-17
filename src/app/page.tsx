@@ -8,6 +8,7 @@ import {
   LatestInsights,
 } from "@/components/SharedBlocks";
 import { SubcategoryRailSection } from "@/components/SubcategoryRail";
+import { BASE_PATH } from "@/lib/config";
 import { CAPABILITIES, CATS, PATHS, PROCESS } from "@/lib/catalog";
 
 const MARQUEE_ITEMS: [string, string][] = [
@@ -212,8 +213,21 @@ export default function HomePage() {
                 ))}
               </div>
               <div className="art">
-                {(["cleanser", "serum", "cream", "mask"] as const).map((k) => (
-                  <ProductArt key={k} kind={k} />
+                {(
+                  [
+                    ["good-morning-cleanser.jpg", "Low pH Good Morning Gel Cleanser"],
+                    ["snail-96-essence.png", "Advanced Snail 96 Mucin Power Essence"],
+                    ["zero-pore-cream.jpg", "Zero Pore Cream 2.0"],
+                    ["bio-collagen-mask.png", "Bio-Collagen Real Deep Mask"],
+                  ] as const
+                ).map(([file, label]) => (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    key={file}
+                    src={`${BASE_PATH}/images/products/${file}`}
+                    alt={label}
+                    className="prod-mockup"
+                  />
                 ))}
               </div>
               <span className="go">

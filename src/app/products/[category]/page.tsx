@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CatalogProductsGrid } from "@/components/CatalogProductsGrid";
 import { Icon } from "@/components/Icons";
 import { ProductArt } from "@/components/ProductArt";
 import {
@@ -10,6 +11,7 @@ import {
   WhatsAppButton,
   type FaqItem,
 } from "@/components/SharedBlocks";
+import { BASE_PATH } from "@/lib/config";
 import { CATS, type CategoryKey } from "@/lib/catalog";
 import { POSTS } from "@/lib/insights";
 
@@ -112,7 +114,15 @@ export default async function CategoryPage({
         currentPath={`/products/${key}`}
         title={cat.name}
         lead={cat.lead}
-        artKey={isB ? "serum" : "noodles"}
+        artKey={isB ? undefined : "noodles"}
+        mockup={
+          isB
+            ? {
+                src: "/images/products/snail-96-essence.png",
+                alt: "Korean Skincare & Beauty",
+              }
+            : undefined
+        }
         bg="var(--paper)"
       />
 
@@ -133,7 +143,16 @@ export default async function CategoryPage({
             {cat.subs.map((s) => (
               <div className="subblock" id={s.slug} key={s.slug}>
                 <div className="pic rv" style={{ background: cat.tint }}>
-                  <ProductArt kind={s.art} />
+                  {s.mockup ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={`${BASE_PATH}${s.mockup}`}
+                      alt={s.name}
+                      className="prod-mockup"
+                    />
+                  ) : (
+                    <ProductArt kind={s.art} />
+                  )}
                 </div>
                 <div>
                   <span className="k">{s.kr}</span>
@@ -158,6 +177,8 @@ export default async function CategoryPage({
                 </div>
               </div>
             ))}
+
+            <CatalogProductsGrid category={key} />
 
             <h2 style={{ marginTop: "60px", fontSize: "2.4rem" }}>
               Frequently asked questions

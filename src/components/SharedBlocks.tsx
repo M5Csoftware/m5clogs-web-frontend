@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRANDS, CONFIG, fmtDate, getWhatsAppHref } from "@/lib/config";
+import { BASE_PATH, BRANDS, CONFIG, fmtDate, getWhatsAppHref } from "@/lib/config";
 import { CATS, type ArtKey, type CategoryKey, type Subcategory } from "@/lib/catalog";
 import { getBcatLabel, POSTS, type Post } from "@/lib/insights";
 import { Icon } from "./Icons";
@@ -131,6 +131,7 @@ export function PageHero({
   lead,
   hg,
   artKey,
+  mockup,
   ctas = true,
   bg,
 }: {
@@ -140,6 +141,7 @@ export function PageHero({
   lead?: string;
   hg?: string;
   artKey?: ArtKey;
+  mockup?: { src: string; alt: string };
   ctas?: boolean;
   bg?: string;
 }) {
@@ -159,7 +161,16 @@ export function PageHero({
             </div>
           ) : null}
         </div>
-        {artKey ? (
+        {mockup ? (
+          <div className="art rv d2">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`${BASE_PATH}${mockup.src}`}
+              alt={mockup.alt}
+              className="prod-mockup"
+            />
+          </div>
+        ) : artKey ? (
           <div className="art rv d2">
             <ProductArt kind={artKey} />
           </div>
@@ -208,7 +219,16 @@ export function SubCard({
       href={`/products/${catKey}#${sub.slug}`}
     >
       <div className="pic" style={{ background: cat.tint }}>
-        <ProductArt kind={sub.art} />
+        {sub.mockup ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={`${BASE_PATH}${sub.mockup}`}
+            alt={sub.name}
+            className="prod-mockup"
+          />
+        ) : (
+          <ProductArt kind={sub.art} />
+        )}
       </div>
       <span className="k">{sub.kr}</span>
       <h3>{sub.name}</h3>
