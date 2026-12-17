@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Menu, ExternalLink } from "lucide-react";
 import type {
+  AdminCategory,
   AdminProduct,
   AdminStoreData,
   SiteConfigState,
@@ -29,6 +30,7 @@ const TAB_TITLES: Record<AdminTab, string> = {
   "products-add": "Add Product",
   "products-edit": "Edit Product",
   "products-manage": "Disable or Delete Products",
+  "products-categories": "Product Categories",
   settings: "Settings",
 };
 
@@ -71,15 +73,28 @@ export function AdminDashboard({
   // Add Product state
   const [newProdName, setNewProdName] = useState("");
   const [newProdKr, setNewProdKr] = useState("");
-  const [newProdCat, setNewProdCat] = useState<CategoryKey>("skincare-beauty");
+  const [newProdCat, setNewProdCat] = useState<string>(
+    initialData?.categories?.[0]?.slug || "skincare-beauty"
+  );
   const [newProdSub, setNewProdSub] = useState(
     CATS["skincare-beauty"].subs[0].slug
   );
   const [newProdBrand, setNewProdBrand] = useState("");
   const [newProdSku, setNewProdSku] = useState("");
   const [newProdMoq, setNewProdMoq] = useState("");
+  const [newProdImage, setNewProdImage] = useState("");
   const [newProdDesc, setNewProdDesc] = useState("");
   const [newProdEnabled, setNewProdEnabled] = useState(true);
+  const [uploadingImage, setUploadingImage] = useState(false);
+
+  // Category management state
+  const [catEditingId, setCatEditingId] = useState<string | null>(null);
+  const [catName, setCatName] = useState("");
+  const [catKr, setCatKr] = useState("");
+  const [catSlug, setCatSlug] = useState("");
+  const [catLead, setCatLead] = useState("");
+  const [catIntro, setCatIntro] = useState("");
+  const [catEnabled, setCatEnabled] = useState(true);
 
   // Edit Product state
   const [editProd, setEditProd] = useState<AdminProduct | null>(
@@ -278,6 +293,64 @@ export function AdminDashboard({
     return true;
   });
 
+  const MOCKUP_PRESETS: [string, string][] = [
+    ["/images/products/snail-96-essence.png", "Snail 96 Mucin Essence"],
+    ["/images/products/dive-in-toner.png", "DIVE IN Toner"],
+    ["/images/products/zero-pore-cream.jpg", "Zero Pore Cream 2.0"],
+    ["/images/products/collagen-jelly-cream.jpg", "Collagen Jelly Cream"],
+    ["/images/products/bio-collagen-mask.png", "Bio-Collagen Deep Mask"],
+    ["/images/products/collagen-night-mask.jpg", "Collagen Night Wrapping Mask"],
+    ["/images/products/clean-it-zero-balm.png", "Clean It Zero Balm"],
+    ["/images/products/good-morning-cleanser.jpg", "Good Morning Gel Cleanser"],
+    ["/images/products/pdrn-facial-mist.jpg", "PDRN Facial Mist"],
+  ];
+
+  const handleImageUpload = (
+    file: File | undefined,
+    onDone: (url: string) => void
+  ) => {
+    if (!file) return;
+    setUploadingImage(true);
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const res = await fetch(`${BASE_PATH}/api/admin/upload`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ dataUri: String(reader.result || "") }),
+        });
+        const json = (await res.json()) as {
+          url?: string;
+          error?: string;
+        };
+        if (!res.ok || !json.url) {
+          showToast(json.error || "Upload failed.");
+          return;
+        }
+        onDone(json.url);
+        showToast("Image uploaded to Cloudinary.");
+      } catch {
+        showToast("Unable to upload image.");
+      } finally {
+        setUploadingImage(false);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const getCategoryName = (slug: string) => {
+    const found = (data.categories || []).find((c) => c.slug === slug);
+    if (found) return found.name;
+    return (CATS as Record<string, { name: string }>)[slug]?.name || slug;
+  };
+
+  const getSubOptions = (catSlugValue: string) => {
+    return (
+      (CATS as Record<string, (typeof CATS)[CategoryKey]>)[catSlugValue]
+        ?.subs || []
+    );
+  };
+
   const handleAddProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newProdName.trim()) return;
@@ -287,10 +360,11 @@ export function AdminDashboard({
       name: newProdName.trim(),
       krName: newProdKr.trim() || undefined,
       category: newProdCat,
-      subcategory: newProdSub,
+      subcategory: newProdSub.trim() || "general",
       brand: newProdBrand.trim() || undefined,
       sku: newProdSku.trim() || undefined,
       moq: newProdMoq.trim() || undefined,
+      image: newProdImage.trim() || undefined,
       description: newProdDesc.trim(),
       enabled: newProdEnabled,
       createdAt: now,
@@ -306,9 +380,53 @@ export function AdminDashboard({
       setNewProdBrand("");
       setNewProdSku("");
       setNewProdMoq("");
+      setNewProdImage("");
       setNewProdDesc("");
       setNewProdEnabled(true);
-      setEditProd(product);
+      setEditProd(updated.products[0] || product);
+    }
+  };
+
+  const resetCategoryForm = () => {
+    setCatEditingId(null);
+    setCatName("");
+    setCatKr("");
+    setCatSlug("");
+    setCatLead("");
+    setCatIntro("");
+    setCatEnabled(true);
+  };
+
+  const loadCategoryForEdit = (cat: AdminCategory) => {
+    setCatEditingId(cat.id);
+    setCatName(cat.name);
+    setCatKr(cat.kr || "");
+    setCatSlug(cat.slug);
+    setCatLead(cat.lead || "");
+    setCatIntro(cat.intro || "");
+    setCatEnabled(cat.enabled);
+  };
+
+  const handleSaveCategory = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!catName.trim()) return;
+    const updated = await patchStore(
+      {
+        action: "save_category",
+        category: {
+          ...(catEditingId ? { id: catEditingId } : {}),
+          name: catName.trim(),
+          kr: catKr.trim() || undefined,
+          slug: catSlug.trim() || undefined,
+          lead: catLead.trim(),
+          intro: catIntro.trim(),
+          enabled: catEnabled,
+        },
+      },
+      catEditingId ? "Category updated." : "Category created."
+    );
+    if (updated) {
+      resetCategoryForm();
     }
   };
 
@@ -1073,32 +1191,41 @@ export function AdminDashboard({
                         id="npCat"
                         value={newProdCat}
                         onChange={(e) => {
-                          const c = e.target.value as CategoryKey;
+                          const c = e.target.value;
                           setNewProdCat(c);
-                          setNewProdSub(CATS[c].subs[0].slug);
+                          const subs = getSubOptions(c);
+                          setNewProdSub(subs[0]?.slug || "general");
                         }}
                       >
-                        <option value="skincare-beauty">
-                          Korean Skincare &amp; Beauty
-                        </option>
-                        <option value="food-beverages">
-                          Korean Food &amp; Beverages
-                        </option>
+                        {(data.categories || []).map((c) => (
+                          <option key={c.slug} value={c.slug}>
+                            {c.name}
+                          </option>
+                        ))}
                       </select>
                     </div>
                     <div>
                       <label htmlFor="npSub">Subcategory</label>
-                      <select
-                        id="npSub"
-                        value={newProdSub}
-                        onChange={(e) => setNewProdSub(e.target.value)}
-                      >
-                        {CATS[newProdCat].subs.map((s) => (
-                          <option key={s.slug} value={s.slug}>
-                            {s.name}
-                          </option>
-                        ))}
-                      </select>
+                      {getSubOptions(newProdCat).length > 0 ? (
+                        <select
+                          id="npSub"
+                          value={newProdSub}
+                          onChange={(e) => setNewProdSub(e.target.value)}
+                        >
+                          {getSubOptions(newProdCat).map((s) => (
+                            <option key={s.slug} value={s.slug}>
+                              {s.name}
+                            </option>
+                          ))}
+                        </select>
+                      ) : (
+                        <input
+                          id="npSub"
+                          value={newProdSub}
+                          onChange={(e) => setNewProdSub(e.target.value)}
+                          placeholder="e.g. general"
+                        />
+                      )}
                     </div>
                   </div>
 
@@ -1123,15 +1250,113 @@ export function AdminDashboard({
                     </div>
                   </div>
 
-                  <div>
-                    <label htmlFor="npMoq">Minimum Order Quantity (MOQ)</label>
-                    <input
-                      id="npMoq"
-                      value={newProdMoq}
-                      onChange={(e) => setNewProdMoq(e.target.value)}
-                      placeholder="e.g. 24 units / 10 cartons"
-                    />
+                  <div className="f2">
+                    <div>
+                      <label htmlFor="npMoq">Minimum Order Quantity (MOQ)</label>
+                      <input
+                        id="npMoq"
+                        value={newProdMoq}
+                        onChange={(e) => setNewProdMoq(e.target.value)}
+                        placeholder="e.g. 24 units / 10 cartons"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="npImg">
+                        Product Image / Mockup{" "}
+                        <span className="hint">(optional)</span>
+                      </label>
+                      <input
+                        id="npImg"
+                        value={newProdImage}
+                        onChange={(e) => setNewProdImage(e.target.value)}
+                        placeholder="/images/products/snail-96-essence.png or https://..."
+                      />
+                    </div>
                   </div>
+
+                  <div className="f2">
+                    <div>
+                      <label htmlFor="npUpload">
+                        Upload via Cloudinary{" "}
+                        <span className="hint">
+                          (
+                          {data.cloudinaryConfigured
+                            ? "ready"
+                            : "env vars empty — paste URL or pick mockup"}
+                          )
+                        </span>
+                      </label>
+                      <input
+                        id="npUpload"
+                        type="file"
+                        accept="image/*"
+                        disabled={uploadingImage}
+                        onChange={(e) => {
+                          handleImageUpload(e.target.files?.[0], (url) =>
+                            setNewProdImage(url)
+                          );
+                          e.currentTarget.value = "";
+                        }}
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="npPreset">Or choose built-in mockup</label>
+                      <select
+                        id="npPreset"
+                        value={
+                          MOCKUP_PRESETS.some(([u]) => u === newProdImage)
+                            ? newProdImage
+                            : ""
+                        }
+                        onChange={(e) => {
+                          if (e.target.value) setNewProdImage(e.target.value);
+                        }}
+                      >
+                        <option value="">Select mockup...</option>
+                        {MOCKUP_PRESETS.map(([u, label]) => (
+                          <option key={u} value={u}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+
+                  {newProdImage ? (
+                    <div
+                      style={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "12px",
+                      }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={
+                          newProdImage.startsWith("/images/")
+                            ? `${BASE_PATH}${newProdImage}`
+                            : newProdImage
+                        }
+                        alt="Preview"
+                        style={{
+                          width: "64px",
+                          height: "64px",
+                          objectFit: "contain",
+                          border: "1px solid var(--line)",
+                          borderRadius: "8px",
+                          background: "#fff",
+                          padding: "4px",
+                        }}
+                      />
+                      <button
+                        type="button"
+                        className="btn btn-o btn-sm"
+                        onClick={() => setNewProdImage("")}
+                      >
+                        Clear image
+                      </button>
+                    </div>
+                  ) : null}
 
                   <div>
                     <label htmlFor="npDesc">Description</label>
@@ -1199,7 +1424,7 @@ export function AdminDashboard({
                                 className="muted"
                                 style={{ fontSize: ".83rem" }}
                               >
-                                {CATS[p.category].name} · {p.sku || "No SKU"}
+                                {getCategoryName(p.category)} · {p.sku || "No SKU"}
                               </div>
                             </div>
                             <span
@@ -1254,40 +1479,53 @@ export function AdminDashboard({
                               id="epCat"
                               value={editProd.category}
                               onChange={(e) => {
-                                const c = e.target.value as CategoryKey;
+                                const c = e.target.value;
+                                const subs = getSubOptions(c);
                                 setEditProd({
                                   ...editProd,
                                   category: c,
-                                  subcategory: CATS[c].subs[0].slug,
+                                  subcategory: subs[0]?.slug || "general",
                                 });
                               }}
                             >
-                              <option value="skincare-beauty">
-                                Korean Skincare &amp; Beauty
-                              </option>
-                              <option value="food-beverages">
-                                Korean Food &amp; Beverages
-                              </option>
+                              {(data.categories || []).map((c) => (
+                                <option key={c.slug} value={c.slug}>
+                                  {c.name}
+                                </option>
+                              ))}
                             </select>
                           </div>
                           <div>
                             <label htmlFor="epSub">Subcategory</label>
-                            <select
-                              id="epSub"
-                              value={editProd.subcategory}
-                              onChange={(e) =>
-                                setEditProd({
-                                  ...editProd,
-                                  subcategory: e.target.value,
-                                })
-                              }
-                            >
-                              {CATS[editProd.category].subs.map((s) => (
-                                <option key={s.slug} value={s.slug}>
-                                  {s.name}
-                                </option>
-                              ))}
-                            </select>
+                            {getSubOptions(editProd.category).length > 0 ? (
+                              <select
+                                id="epSub"
+                                value={editProd.subcategory}
+                                onChange={(e) =>
+                                  setEditProd({
+                                    ...editProd,
+                                    subcategory: e.target.value,
+                                  })
+                                }
+                              >
+                                {getSubOptions(editProd.category).map((s) => (
+                                  <option key={s.slug} value={s.slug}>
+                                    {s.name}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <input
+                                id="epSub"
+                                value={editProd.subcategory}
+                                onChange={(e) =>
+                                  setEditProd({
+                                    ...editProd,
+                                    subcategory: e.target.value,
+                                  })
+                                }
+                              />
+                            )}
                           </div>
                         </div>
 
@@ -1320,16 +1558,126 @@ export function AdminDashboard({
                           </div>
                         </div>
 
-                        <div>
-                          <label htmlFor="epMoq">MOQ</label>
-                          <input
-                            id="epMoq"
-                            value={editProd.moq || ""}
-                            onChange={(e) =>
-                              setEditProd({ ...editProd, moq: e.target.value })
-                            }
-                          />
+                        <div className="f2">
+                          <div>
+                            <label htmlFor="epMoq">MOQ</label>
+                            <input
+                              id="epMoq"
+                              value={editProd.moq || ""}
+                              onChange={(e) =>
+                                setEditProd({ ...editProd, moq: e.target.value })
+                              }
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="epImg">Product Image / Mockup</label>
+                            <input
+                              id="epImg"
+                              value={editProd.image || ""}
+                              onChange={(e) =>
+                                setEditProd({ ...editProd, image: e.target.value })
+                              }
+                              placeholder="/images/products/... or https://..."
+                            />
+                          </div>
                         </div>
+
+                        <div className="f2">
+                          <div>
+                            <label htmlFor="epUpload">
+                              Upload via Cloudinary{" "}
+                              <span className="hint">
+                                (
+                                {data.cloudinaryConfigured
+                                  ? "ready"
+                                  : "env vars empty"}
+                                )
+                              </span>
+                            </label>
+                            <input
+                              id="epUpload"
+                              type="file"
+                              accept="image/*"
+                              disabled={uploadingImage}
+                              onChange={(e) => {
+                                handleImageUpload(e.target.files?.[0], (url) =>
+                                  setEditProd((prev) =>
+                                    prev ? { ...prev, image: url } : prev
+                                  )
+                                );
+                                e.currentTarget.value = "";
+                              }}
+                            />
+                          </div>
+                          <div>
+                            <label htmlFor="epPreset">
+                              Or choose built-in mockup
+                            </label>
+                            <select
+                              id="epPreset"
+                              value={
+                                MOCKUP_PRESETS.some(
+                                  ([u]) => u === (editProd.image || "")
+                                )
+                                  ? editProd.image || ""
+                                  : ""
+                              }
+                              onChange={(e) => {
+                                if (e.target.value) {
+                                  setEditProd({
+                                    ...editProd,
+                                    image: e.target.value,
+                                  });
+                                }
+                              }}
+                            >
+                              <option value="">Select mockup...</option>
+                              {MOCKUP_PRESETS.map(([u, label]) => (
+                                <option key={u} value={u}>
+                                  {label}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+
+                        {editProd.image ? (
+                          <div
+                            style={{
+                              display: "flex",
+                              alignItems: "center",
+                              gap: "12px",
+                            }}
+                          >
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img
+                              src={
+                                editProd.image.startsWith("/images/")
+                                  ? `${BASE_PATH}${editProd.image}`
+                                  : editProd.image
+                              }
+                              alt="Preview"
+                              style={{
+                                width: "64px",
+                                height: "64px",
+                                objectFit: "contain",
+                                border: "1px solid var(--line)",
+                                borderRadius: "8px",
+                                background: "#fff",
+                                padding: "4px",
+                              }}
+                            />
+                            <button
+                              type="button"
+                              className="btn btn-o btn-sm"
+                              onClick={() =>
+                                setEditProd({ ...editProd, image: "" })
+                              }
+                            >
+                              Clear image
+                            </button>
+                          </div>
+                        ) : null}
 
                         <div>
                           <label htmlFor="epDesc">Description</label>
@@ -1391,18 +1739,21 @@ export function AdminDashboard({
 
                 <div className="bfilter">
                   <div className="chips">
-                    {[
-                      ["all", "All Categories"],
-                      ["skincare-beauty", "Skincare & Beauty"],
-                      ["food-beverages", "Food & Beverages"],
-                    ].map(([k, lbl]) => (
+                    <button
+                      type="button"
+                      aria-pressed={manageCatFilter === "all"}
+                      onClick={() => setManageCatFilter("all")}
+                    >
+                      All Categories
+                    </button>
+                    {(data.categories || []).map((c) => (
                       <button
-                        key={k}
+                        key={c.slug}
                         type="button"
-                        aria-pressed={manageCatFilter === k}
-                        onClick={() => setManageCatFilter(k)}
+                        aria-pressed={manageCatFilter === c.slug}
+                        onClick={() => setManageCatFilter(c.slug)}
                       >
-                        {lbl}
+                        {c.name}
                       </button>
                     ))}
                   </div>
@@ -1448,7 +1799,7 @@ export function AdminDashboard({
                               ) : null}
                             </td>
                             <td style={{ fontSize: ".88rem" }}>
-                              {CATS[p.category].name}
+                              {getCategoryName(p.category)}
                               <div className="muted">{p.subcategory}</div>
                             </td>
                             <td style={{ fontSize: ".88rem" }}>
@@ -1502,6 +1853,199 @@ export function AdminDashboard({
                       </tbody>
                     </table>
                   )}
+                </div>
+              </section>
+            )}
+
+            {tab === "products-categories" && (
+              <section>
+                <div className="adm-head">
+                  <div>
+                    <span className="eyebrow">Product Management</span>
+                    <h2>Product Categories</h2>
+                  </div>
+                  {catEditingId ? (
+                    <button
+                      type="button"
+                      className="btn btn-o btn-sm"
+                      onClick={resetCategoryForm}
+                    >
+                      + New category
+                    </button>
+                  ) : null}
+                </div>
+
+                <div className="adm-split">
+                  <div className="card" style={{ padding: 0, overflow: "auto" }}>
+                    {(data.categories || []).length === 0 ? (
+                      <div style={{ padding: "36px", textAlign: "center" }}>
+                        <p className="muted" style={{ margin: 0 }}>
+                          No categories yet. Create one on the right.
+                        </p>
+                      </div>
+                    ) : (
+                      <table className="adm-table">
+                        <thead>
+                          <tr>
+                            <th>Category</th>
+                            <th>Slug</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(data.categories || []).map((c) => (
+                            <tr
+                              key={c.id}
+                              className={
+                                catEditingId === c.id ? "selected" : undefined
+                              }
+                            >
+                              <td>
+                                <b>{c.name}</b>
+                                {c.kr ? (
+                                  <div
+                                    className="kr muted"
+                                    style={{ fontSize: ".82rem" }}
+                                  >
+                                    {c.kr}
+                                  </div>
+                                ) : null}
+                              </td>
+                              <td style={{ fontSize: ".86rem" }}>{c.slug}</td>
+                              <td>
+                                <span
+                                  className={`adm-pill ${c.enabled ? "st-replied" : "st-archived"}`}
+                                >
+                                  {c.enabled ? "Active" : "Disabled"}
+                                </span>
+                              </td>
+                              <td>
+                                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
+                                  <button
+                                    type="button"
+                                    className="btn btn-o btn-sm"
+                                    onClick={() => loadCategoryForEdit(c)}
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn btn-o btn-sm"
+                                    disabled={saving}
+                                    onClick={() =>
+                                      patchStore(
+                                        { action: "toggle_category", id: c.id },
+                                        c.enabled
+                                          ? "Category disabled."
+                                          : "Category enabled."
+                                      )
+                                    }
+                                  >
+                                    {c.enabled ? "Disable" : "Enable"}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    className="btn btn-ink btn-sm"
+                                    disabled={saving}
+                                    onClick={() => {
+                                      patchStore(
+                                        { action: "delete_category", id: c.id },
+                                        "Category deleted."
+                                      );
+                                      if (catEditingId === c.id) {
+                                        resetCategoryForm();
+                                      }
+                                    }}
+                                  >
+                                    Delete
+                                  </button>
+                                </div>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    )}
+                  </div>
+
+                  <form className="card fs" onSubmit={handleSaveCategory}>
+                    <h3 style={{ margin: 0 }}>
+                      {catEditingId ? "Edit Category" : "Create Category"}
+                    </h3>
+                    <div className="f2">
+                      <div>
+                        <label htmlFor="catName">Category name</label>
+                        <input
+                          id="catName"
+                          required
+                          value={catName}
+                          onChange={(e) => setCatName(e.target.value)}
+                          placeholder="e.g. Korean Home & Lifestyle"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="catKr">
+                          Korean label <span className="hint">(optional)</span>
+                        </label>
+                        <input
+                          id="catKr"
+                          value={catKr}
+                          onChange={(e) => setCatKr(e.target.value)}
+                          placeholder="e.g. 리빙"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label htmlFor="catSlug">
+                        Slug <span className="hint">(auto-generated if empty)</span>
+                      </label>
+                      <input
+                        id="catSlug"
+                        value={catSlug}
+                        onChange={(e) => setCatSlug(e.target.value)}
+                        placeholder="e.g. home-lifestyle"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="catLead">Lead summary</label>
+                      <textarea
+                        id="catLead"
+                        rows={2}
+                        value={catLead}
+                        onChange={(e) => setCatLead(e.target.value)}
+                        placeholder="Short description of this category..."
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="catIntro">
+                        Intro <span className="hint">(optional)</span>
+                      </label>
+                      <textarea
+                        id="catIntro"
+                        rows={2}
+                        value={catIntro}
+                        onChange={(e) => setCatIntro(e.target.value)}
+                      />
+                    </div>
+                    <label className="check">
+                      <input
+                        type="checkbox"
+                        checked={catEnabled}
+                        onChange={(e) => setCatEnabled(e.target.checked)}
+                      />{" "}
+                      <span>Active</span>
+                    </label>
+                    <div>
+                      <button
+                        className="btn btn-p"
+                        type="submit"
+                        disabled={saving}
+                      >
+                        {catEditingId ? "Update category" : "Create category"}
+                      </button>
+                    </div>
+                  </form>
                 </div>
               </section>
             )}

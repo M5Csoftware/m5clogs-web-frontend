@@ -41,15 +41,28 @@ export interface SiteConfigState {
   directToConsumer: boolean;
 }
 
+export interface AdminCategory {
+  id: string;
+  slug: string;
+  name: string;
+  kr?: string;
+  lead?: string;
+  intro?: string;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AdminProduct {
   id: string;
   name: string;
   krName?: string;
-  category: "skincare-beauty" | "food-beverages";
+  category: string;
   subcategory: string;
   brand?: string;
   sku?: string;
   moq?: string;
+  image?: string;
   description: string;
   enabled: boolean;
   createdAt: string;
@@ -57,9 +70,11 @@ export interface AdminProduct {
 }
 
 export interface AdminStoreData {
+  cloudinaryConfigured?: boolean;
   config: SiteConfigState;
   brands: Brand[];
   posts: Post[];
+  categories: AdminCategory[];
   products: AdminProduct[];
   submissions: Submission[];
   subscribers: Subscriber[];
@@ -81,6 +96,30 @@ function createInitialStore(): AdminStoreData {
     },
     brands: [...BRANDS],
     posts: [...POSTS],
+    categories: [
+      {
+        id: "cat-skincare",
+        slug: "skincare-beauty",
+        name: "Korean Skincare & Beauty",
+        kr: "뷰티",
+        lead: "Cleansers, toners, serums, moisturisers, sunscreens, sheet masks and personal care.",
+        intro: "",
+        enabled: true,
+        createdAt: "2026-10-15T10:00:00.000Z",
+        updatedAt: "2026-10-15T10:00:00.000Z",
+      },
+      {
+        id: "cat-food",
+        slug: "food-beverages",
+        name: "Korean Food & Beverages",
+        kr: "식품",
+        lead: "Ramyeon, snacks, sauces, seaweed, drinks and ready-to-eat meals.",
+        intro: "",
+        enabled: true,
+        createdAt: "2026-10-15T10:00:00.000Z",
+        updatedAt: "2026-10-15T10:00:00.000Z",
+      },
+    ],
     products: [
       {
         id: "prod-1",
@@ -145,6 +184,7 @@ export function readAdminStore(): AdminStoreData {
       memoryStore = {
         ...fallback,
         ...parsed,
+        categories: parsed.categories ?? fallback.categories,
         products: parsed.products ?? fallback.products,
       };
       return memoryStore;

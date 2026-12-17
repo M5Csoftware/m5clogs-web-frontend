@@ -11,6 +11,7 @@ import {
   PlusCircle,
   Pencil,
   Ban,
+  Tags,
   Settings,
   LogOut,
   ChevronRight,
@@ -26,6 +27,7 @@ export type AdminTab =
   | "products-add"
   | "products-edit"
   | "products-manage"
+  | "products-categories"
   | "settings";
 
 interface AdminSidebarProps {
@@ -82,6 +84,7 @@ export function AdminSidebar({
     { id: "products-add", label: "Add Product", icon: PlusCircle },
     { id: "products-edit", label: "Edit Product", icon: Pencil },
     { id: "products-manage", label: "Disable or Delete", icon: Ban },
+    { id: "products-categories", label: "Categories", icon: Tags },
   ];
 
   return (
