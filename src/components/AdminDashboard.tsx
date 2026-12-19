@@ -28,6 +28,7 @@ import type {
 import { BASE_PATH } from "@/lib/config";
 import { CATS, type CategoryKey } from "@/lib/catalog";
 import { AdminSidebar, type AdminTab } from "./AdminSidebar";
+import { BlogManager } from "./BlogManager";
 import { BrandLogo, Icon } from "./Icons";
 
 const STATUS_LABELS: Record<SubmissionStatus, string> = {
@@ -51,6 +52,7 @@ const TAB_TITLES: Record<AdminTab, string> = {
   "categories-edit": "Edit Categories",
   "categories-assign": "Assign Products",
   "categories-delete": "Delete Categories",
+  blogs: "Blogs",
   settings: "Settings",
 };
 
@@ -2992,7 +2994,7 @@ export function AdminDashboard({
                   </button>
                 </div>
 
-                <div style={{ maxWidth: "760px" }}>
+                <div>
                   {renderCategoryForm("create")}
                 </div>
               </section>
@@ -3683,6 +3685,8 @@ export function AdminDashboard({
               </section>
             )}
 
+            {tab === "blogs" && <BlogManager onNotify={showToast} />}
+
             {tab === "settings" && (
               <section>
                 <div className="adm-head">
@@ -3693,7 +3697,6 @@ export function AdminDashboard({
                 </div>
                 <form
                   className="card fs"
-                  style={{ maxWidth: "760px" }}
                   onSubmit={(e) => {
                     e.preventDefault();
                     patchStore(

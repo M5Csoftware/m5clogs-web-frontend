@@ -277,7 +277,7 @@ section{position:relative}
 /* posts */
 .posts{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
 .post{display:flex;flex-direction:column;text-decoration:none}
-.post .cv{border-radius:24px;overflow:hidden;aspect-ratio:4/3;margin-bottom:18px;transition:transform .35s}
+.post .cv{border-radius:24px;overflow:hidden;aspect-ratio:16/9;margin-bottom:18px;transition:transform .35s;background:var(--paper)}
 .post:hover .cv{transform:scale(.98)}
 .post .cv svg{width:100%;height:100%}
 .post .m{display:flex;gap:12px;align-items:center;font-size:.8rem;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
@@ -288,7 +288,7 @@ section{position:relative}
 @media (max-width:1000px){.posts{grid-template-columns:1fr 1fr}}
 @media (max-width:640px){.posts{grid-template-columns:1fr}}
 .featured{display:grid;grid-template-columns:1.15fr 1fr;gap:44px;align-items:center;text-decoration:none;margin-bottom:56px}
-.featured .cv{border-radius:30px;overflow:hidden;aspect-ratio:4/3}
+.featured .cv{border-radius:30px;overflow:hidden;aspect-ratio:16/9;background:var(--paper)}
 .featured .cv svg{width:100%;height:100%}
 .featured h2{font-size:clamp(2rem,3.4vw,3rem)}
 @media (max-width:900px){.featured{grid-template-columns:1fr;gap:20px}}
@@ -653,7 +653,7 @@ footer .news input{background:#fff!important;border-color:var(--line)!important;
 .adm-session-short{display:none}
 @media (max-width:640px){.adm-topbar{padding:10px 16px}.adm-sys-tag,.adm-session-full{display:none}.adm-session-short{display:inline}}
 .adm-scroll{flex:1;overflow-y:auto}
-.adm-main{max-width:1400px;margin:0 auto;padding:28px 28px 64px}
+.adm-main{width:100%;max-width:none;margin:0;padding:28px 36px 64px}
 .adm-toast{position:fixed;right:24px;bottom:24px;z-index:200;background:var(--ink);color:#fff;padding:12px 18px;border-radius:8px;font-weight:600;font-size:.9rem;box-shadow:0 14px 30px -12px rgba(0,0,0,.4)}
 .adm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
 .adm-head h2{font-size:clamp(1.7rem,2.6vw,2.3rem);margin:0}
@@ -682,7 +682,7 @@ footer .news input{background:#fff!important;border-color:var(--line)!important;
 .adm-meta-grid small{display:block;font-size:.76rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
 .adm-meta-grid b{font-size:.94rem}
 @media (max-width:1024px){.adm-kpis{grid-template-columns:1fr 1fr}.adm-grid2,.adm-split{grid-template-columns:1fr}}
-@media (max-width:640px){.adm-main{padding:18px 16px 64px}.adm-kpis,.adm-meta-grid{grid-template-columns:1fr}}
+@media (max-width:640px){.adm-main{padding:20px 20px 64px}.adm-kpis,.adm-meta-grid{grid-template-columns:1fr}}
 
 /* ===== admin products & categories polish ===== */
 .adm-mini-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
@@ -725,3 +725,15 @@ footer .news input{background:#fff!important;border-color:var(--line)!important;
 .adm-slug-tag{display:inline-block;padding:2px 8px;border-radius:5px;background:var(--paper);border:1px solid var(--line);font:600 .76rem monospace;color:var(--muted)}
 @media (max-width:1024px){.adm-mini-stats{grid-template-columns:1fr 1fr}.adm-form-layout{grid-template-columns:1fr}}
 @media (max-width:640px){.adm-mini-stats{grid-template-columns:1fr}}
+
+/* ===== admin blog manager ===== */
+.adm-blog-blocks{display:grid;gap:14px;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.adm-blog-block{background:#fff;border:1px solid var(--line);border-left:4px solid var(--persimmon);border-radius:10px;padding:14px;display:grid;gap:12px}
+.adm-blog-block-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.adm-md-toolbar{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:6px 8px;background:var(--paper);border:1px solid var(--line);border-bottom:0;border-radius:8px 8px 0 0}
+.adm-md-body{width:100%;border:1px solid var(--line);border-radius:0 0 8px 8px;padding:10px 12px;background:#fff;color:var(--ink);font:.92rem/1.6 var(--sans);overflow-y:auto;max-height:360px}
+.adm-md-body:focus{outline:none;border-color:var(--persimmon)}
+.adm-md-body:empty::before{content:attr(data-placeholder);color:var(--muted)}
+.adm-link-popover{position:absolute;z-index:30;background:#fff;border:1px solid var(--line);border-radius:8px;padding:6px 10px;box-shadow:0 12px 24px -10px rgba(0,0,0,.18)}
+@keyframes admSpin{to{transform:rotate(360deg)}}
+.adm-spin{animation:admSpin .9s linear infinite}

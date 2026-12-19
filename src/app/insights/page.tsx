@@ -6,6 +6,9 @@ import { PostCover } from "@/components/ProductArt";
 import { Breadcrumbs, CtaBand } from "@/components/SharedBlocks";
 import { CONFIG, fmtDate, readingMinutes } from "@/lib/config";
 import { getBcatLabel, POSTS } from "@/lib/insights";
+import { fetchLiveBlogs } from "@/lib/liveBlogs";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   searchParams,
@@ -35,20 +38,33 @@ export default async function InsightsPage({
   searchParams: Promise<{ category?: string }>;
 }) {
   const sp = await searchParams;
-  const feat = POSTS.find((p) => p.featured) || POSTS[0];
   const initialCategory = sp.category || "all";
+  const liveBlogs = await fetchLiveBlogs();
+  const hasLive = liveBlogs.length > 0;
+
+  const featLive = hasLive
+    ? liveBlogs.find((b) => b.featured) || liveBlogs[0]
+    : null;
+  const featStatic = POSTS.find((p) => p.featured) || POSTS[0];
 
   const ld = {
     "@context": "https://schema.org",
     "@type": "Blog",
     name: "M5C Logs Insights",
     url: `${CONFIG.siteUrl}/insights`,
-    blogPost: POSTS.map((p) => ({
-      "@type": "BlogPosting",
-      headline: p.title,
-      datePublished: p.date,
-      url: `${CONFIG.siteUrl}/insights/${p.slug}`,
-    })),
+    blogPost: hasLive
+      ? liveBlogs.map((b) => ({
+          "@type": "BlogPosting",
+          headline: b.title,
+          datePublished: b.publishedDate,
+          url: `${CONFIG.siteUrl}/insights/${b.slug}`,
+        }))
+      : POSTS.map((p) => ({
+          "@type": "BlogPosting",
+          headline: p.title,
+          datePublished: p.date,
+          url: `${CONFIG.siteUrl}/insights/${p.slug}`,
+        })),
   };
 
   return (
@@ -76,28 +92,89 @@ export default async function InsightsPage({
 
       <section className="pad-s" style={{ paddingTop: "20px" }}>
         <div className="wrap">
-          <Link className="featured rv" href={`/insights/${feat.slug}`}>
-            <div className="cv">
-              <PostCover kind={feat.cover} title={feat.title} />
-            </div>
-            <div>
-              <div className="post">
-                <div className="m">
-                  <span className="ctag">{getBcatLabel(feat.cat)}</span>
-                  <span>Featured</span>
-                  <time dateTime={feat.date}>{fmtDate(feat.date)}</time>
-                  <span>{readingMinutes(feat.body)} min read</span>
-                </div>
+          {featLive ? (
+            <Link className="featured rv" href={`/insights/${featLive.slug}`}>
+              <div className="cv">
+                {featLive.previewImage || featLive.bannerImage ? (
+                  /* eslint-disable-next-line @next/next/no-img-element */
+                  <img
+                    src={featLive.previewImage || featLive.bannerImage}
+                    alt={
+                      featLive.previewImageAlt ||
+                      featLive.bannerImageAlt ||
+                      featLive.title
+                    }
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "contain",
+                      display: "block",
+                    }}
+                  />
+                ) : (
+                  <div
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      display: "grid",
+                      placeItems: "center",
+                      fontSize: "3rem",
+                      background: "var(--paper)",
+                    }}
+                  >
+                    {featLive.icon || "🇰🇷"}
+                  </div>
+                )}
               </div>
-              <h2>{feat.title}</h2>
-              <p className="lead">{feat.desc}</p>
-              <span className="tl">
-                Read the article <Icon name="arrow" />
-              </span>
-            </div>
-          </Link>
+              <div>
+                <div className="post">
+                  <div className="m">
+                    <span className="ctag">{featLive.tag}</span>
+                    <span>Featured</span>
+                    {featLive.publishedDate ? (
+                      <span>{featLive.publishedDate}</span>
+                    ) : null}
+                    {featLive.readTime ? (
+                      <span>{featLive.readTime} read</span>
+                    ) : null}
+                  </div>
+                </div>
+                <h2>{featLive.title}</h2>
+                <p className="lead">{featLive.description}</p>
+                <span className="tl">
+                  Read the article <Icon name="arrow" />
+                </span>
+              </div>
+            </Link>
+          ) : (
+            <Link className="featured rv" href={`/insights/${featStatic.slug}`}>
+              <div className="cv">
+                <PostCover kind={featStatic.cover} title={featStatic.title} />
+              </div>
+              <div>
+                <div className="post">
+                  <div className="m">
+                    <span className="ctag">{getBcatLabel(featStatic.cat)}</span>
+                    <span>Featured</span>
+                    <time dateTime={featStatic.date}>
+                      {fmtDate(featStatic.date)}
+                    </time>
+                    <span>{readingMinutes(featStatic.body)} min read</span>
+                  </div>
+                </div>
+                <h2>{featStatic.title}</h2>
+                <p className="lead">{featStatic.desc}</p>
+                <span className="tl">
+                  Read the article <Icon name="arrow" />
+                </span>
+              </div>
+            </Link>
+          )}
 
-          <InsightsExplorer initialCategory={initialCategory} />
+          <InsightsExplorer
+            initialCategory={initialCategory}
+            liveBlogs={liveBlogs}
+          />
         </div>
       </section>
 

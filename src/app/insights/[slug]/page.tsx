@@ -10,6 +10,13 @@ import { PostCover } from "@/components/ProductArt";
 import { Breadcrumbs, CtaBand, PostCard } from "@/components/SharedBlocks";
 import { CONFIG, countWords, fmtDate, readingMinutes } from "@/lib/config";
 import { getBcatLabel, POSTS } from "@/lib/insights";
+import {
+  fetchLiveBlogBySlug,
+  fetchLiveBlogs,
+  renderBlogBlocksToHtml,
+} from "@/lib/liveBlogs";
+
+export const dynamic = "force-dynamic";
 
 const RELATED_PAGE_LINKS: Record<string, [string, string]> = {
   "skincare-beauty": ["Korean Skincare & Beauty", "/products/skincare-beauty"],
@@ -26,7 +33,9 @@ function addHeadingIds(html: string): {
   let index = 0;
   const htmlWithIds = html.replace(/<h2>(.*?)<\/h2>/gi, (_match, inner) => {
     index += 1;
-    const text = String(inner).replace(/<[^>]+>/g, "").trim();
+    const text = String(inner)
+      .replace(/<[^>]+>/g, "")
+      .trim();
     const slug = text
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
@@ -39,16 +48,28 @@ function addHeadingIds(html: string): {
   return { htmlWithIds, headings };
 }
 
-export function generateStaticParams() {
-  return POSTS.map((p) => ({ slug: p.slug }));
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
+  const live = await fetchLiveBlogBySlug(slug);
+  if (live) {
+    return {
+      title: live.metaTitle || `${live.title} | M5C Logistics`,
+      description: live.metaDescription || live.description,
+      alternates: { canonical: `/insights/${live.slug}` },
+      openGraph: {
+        title: live.metaTitle || live.title,
+        description: live.metaDescription || live.description,
+        images:
+          live.previewImage || live.bannerImage
+            ? [{ url: live.previewImage || live.bannerImage || "" }]
+            : undefined,
+      },
+    };
+  }
   const post = POSTS.find((p) => p.slug === slug);
   if (!post) return { title: "Page not found | M5C Logistics" };
   return {
@@ -64,6 +85,186 @@ export default async function InsightPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
+  const live = await fetchLiveBlogBySlug(slug);
+
+  if (live) {
+    const rawHtml = renderBlogBlocksToHtml(live.content || []);
+    const { htmlWithIds, headings } = addHeadingIds(rawHtml);
+    const allLive = await fetchLiveBlogs();
+    const relatedLive = allLive.filter((b) => b.slug !== live.slug).slice(0, 3);
+    const coverSrc = live.previewImage || live.bannerImage;
+    const url = `${CONFIG.siteUrl}/insights/${live.slug}`;
+
+    const ld = {
+      "@context": "https://schema.org",
+      "@type": "BlogPosting",
+      headline: live.title,
+      description: live.metaDescription || live.description,
+      datePublished: live.publishedDate,
+      dateModified: live.publishedDate,
+      image: coverSrc || undefined,
+      author: {
+        "@type": "Organization",
+        name: live.author?.name || "M5C Logistics",
+      },
+      publisher: { "@type": "Organization", name: "M5C Logistics" },
+      mainEntityOfPage: url,
+      articleSection: live.tag,
+      wordCount: countWords(rawHtml),
+      inLanguage: "en-IN",
+    };
+
+    return (
+      <>
+        <section
+          className="ahead"
+          style={
+            live.bannerImage
+              ? {
+                  backgroundImage: `linear-gradient(to right, rgba(255,255,255,0.95) 45%, rgba(255,255,255,0.72)), url("${live.bannerImage}")`,
+                  backgroundSize: "cover",
+                  backgroundPosition: "center right",
+                }
+              : undefined
+          }
+        >
+          <div className="wrap">
+            <Breadcrumbs
+              items={[
+                { label: "Insights", href: "/insights" },
+                {
+                  label: live.tag,
+                  href: `/insights?category=${live.category}`,
+                },
+                {
+                  label:
+                    live.title.length > 36
+                      ? `${live.title.slice(0, 36)}…`
+                      : live.title,
+                },
+              ]}
+              currentPath={`/insights/${live.slug}`}
+            />
+            <Link className="ctag" href={`/insights?category=${live.category}`}>
+              {live.tag}
+            </Link>
+            <h1 style={{ marginTop: "14px" }}>{live.title}</h1>
+            <p className="lead">{live.description}</p>
+            <div className="m">
+              <span>By {live.author?.name || "M5C Logistics Team"}</span>
+              {live.publishedDate ? <span>{live.publishedDate}</span> : null}
+              {live.readTime ? <span>{live.readTime} read</span> : null}
+            </div>
+          </div>
+        </section>
+
+        <section className="pad-s" style={{ paddingTop: "36px" }}>
+          <div className="wrap abody">
+            <article>
+              {coverSrc ? (
+                <div
+                  style={{
+                    aspectRatio: "16 / 9",
+                    marginBottom: "28px",
+                    borderRadius: "10px",
+                    overflow: "hidden",
+                    border: "1px solid var(--line)",
+                  }}
+                >
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={coverSrc}
+                    alt={
+                      live.previewImageAlt || live.bannerImageAlt || live.title
+                    }
+                    style={{
+                      width: "100%",
+                      height: "100%",
+                      objectFit: "cover",
+                      display: "block",
+                    }}
+                  />
+                </div>
+              ) : null}
+
+              <div
+                className="prose"
+                dangerouslySetInnerHTML={{ __html: htmlWithIds }}
+              />
+
+              <ShareBar url={url} title={live.title} />
+            </article>
+
+            <aside className="aside">
+              {headings.length > 0 ? (
+                <TableOfContents headings={headings} />
+              ) : null}
+              <div className="box">
+                <h3>Talk to our team</h3>
+                <p
+                  className="muted"
+                  style={{ fontSize: ".9rem", marginBottom: "14px" }}
+                >
+                  Need help sourcing Korean skincare, food or beverages for
+                  India?
+                </p>
+                <Link className="btn btn-p btn-sm" href="/partnerships?go=form">
+                  Request wholesale catalogue
+                </Link>
+              </div>
+            </aside>
+          </div>
+        </section>
+
+        {relatedLive.length > 0 ? (
+          <section className="pad-s" style={{ background: "var(--paper)" }}>
+            <div className="wrap">
+              <h2 style={{ marginBottom: "20px" }}>More insights</h2>
+              <div className="posts">
+                {relatedLive.map((b) => (
+                  <Link
+                    key={b._id || b.id || b.slug}
+                    className="post"
+                    href={`/insights/${b.slug}`}
+                  >
+                    <div className="cv">
+                      {b.previewImage || b.bannerImage ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={b.previewImage || b.bannerImage}
+                          alt={b.previewImageAlt || b.title}
+                          style={{
+                            width: "100%",
+                            height: "100%",
+                            objectFit: "contain",
+                            display: "block",
+                          }}
+                        />
+                      ) : null}
+                    </div>
+                    <div className="m">
+                      <span className="ctag">{b.tag}</span>
+                      {b.publishedDate ? <span>{b.publishedDate}</span> : null}
+                    </div>
+                    <h3>{b.title}</h3>
+                    <p>{b.description}</p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        ) : null}
+
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }}
+        />
+        <CtaBand />
+      </>
+    );
+  }
+
+  // Static fallback
   const post = POSTS.find((p) => p.slug === slug);
   if (!post) notFound();
 
@@ -122,63 +323,69 @@ export default async function InsightPostPage({
         </div>
       </section>
 
-      <div className="afig">
-        <div className="cv">
-          <PostCover kind={post.cover} title={post.title} />
+      <section className="pad-s" style={{ paddingTop: "36px" }}>
+        <div className="wrap abody">
+          <article>
+            <div
+              style={{
+                aspectRatio: "16 / 9",
+                marginBottom: "28px",
+                borderRadius: "10px",
+                overflow: "hidden",
+              }}
+            >
+              <PostCover kind={post.cover} title={post.title} />
+            </div>
+
+            <div
+              className="prose"
+              dangerouslySetInnerHTML={{ __html: htmlWithIds }}
+            />
+
+            {(() => {
+              const relatedKeys = (post as { related?: string[] }).related;
+              return relatedKeys && relatedKeys.length ? (
+                <div style={{ marginTop: "34px" }}>
+                  <h3>Related pages</h3>
+                  <div className="types">
+                    {relatedKeys.map((key) => {
+                      const entry = RELATED_PAGE_LINKS[key];
+                      if (!entry) return null;
+                      return (
+                        <Link key={key} href={entry[1]}>
+                          {entry[0]}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              ) : null;
+            })()}
+
+            <ShareBar url={url} title={post.title} />
+          </article>
+
+          <aside className="aside">
+            <TableOfContents headings={headings} />
+            <div className="box">
+              <h3>Talk to our team</h3>
+              <p
+                className="muted"
+                style={{ fontSize: ".9rem", marginBottom: "14px" }}
+              >
+                Need help sourcing Korean skincare, food or beverages for India?
+              </p>
+              <Link className="btn btn-p btn-sm" href="/partnerships?go=form">
+                Request wholesale catalogue
+              </Link>
+            </div>
+          </aside>
         </div>
-      </div>
+      </section>
 
-      <div className="alay">
-        <TableOfContents headings={headings} />
-        <article className="prose">
-          <div dangerouslySetInnerHTML={{ __html: htmlWithIds }} />
-
-          {post.sources.length ? (
-            <div className="srcs">
-              <b>Sources</b>
-              <ul>
-                {post.sources.map(([name, sourceUrl]) => (
-                  <li key={sourceUrl}>
-                    <a
-                      href={sourceUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                    >
-                      {name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-
-          <div className="srcs">
-            <b>Related pages</b>
-            <div className="chips" style={{ marginTop: "10px" }}>
-              {post.links.map((k) => {
-                const target = RELATED_PAGE_LINKS[k];
-                if (!target) return null;
-                return (
-                  <Link className="btn btn-o btn-sm" key={k} href={target[1]}>
-                    {target[0]}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        </article>
-
-        <ShareBar url={url} title={post.title} />
-      </div>
-
-      <section className="pad paper">
+      <section className="pad-s" style={{ background: "var(--paper)" }}>
         <div className="wrap">
-          <div className="shead">
-            <h2>Related articles</h2>
-            <Link className="btn btn-o" href="/insights">
-              View all articles
-            </Link>
-          </div>
+          <h2 style={{ marginBottom: "20px" }}>More insights</h2>
           <div className="posts">
             {rel.map((p, i) => (
               <PostCard key={p.slug} post={p} index={i} />
