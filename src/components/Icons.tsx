@@ -1,4 +1,5 @@
 import type { IconKey } from "@/lib/catalog";
+import { BASE_PATH } from "@/lib/config";
 
 interface IconProps {
   name: IconKey;
@@ -305,20 +306,20 @@ export function Icon({ name, width, height, className }: IconProps) {
 
 export function BrandMark({ size = 40 }: { size?: number }) {
   return (
-    <svg viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-      <rect width="64" height="64" rx="8" fill="#EA1B40" />
-      <text
-        x="32"
-        y="40"
-        textAnchor="middle"
-        fontFamily="var(--font-jost), Jost, sans-serif"
-        fontWeight="900"
-        fontSize="20"
-        fill="#fff"
-      >
-        M5C
-      </text>
-    </svg>
+    /* eslint-disable-next-line @next/next/no-img-element */
+    <img
+      src={`${BASE_PATH}/m5c-logo-noBg.svg`}
+      alt=""
+      width={size}
+      height={size}
+      aria-hidden="true"
+      style={{
+        width: size,
+        height: size,
+        objectFit: "contain",
+        flexShrink: 0,
+      }}
+    />
   );
 }
 

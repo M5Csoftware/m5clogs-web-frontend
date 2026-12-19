@@ -16,6 +16,7 @@ import {
   Trash2,
   FolderInput,
   PackageCheck,
+  Newspaper,
   Settings,
   LogOut,
   ChevronRight,
@@ -38,6 +39,7 @@ export type AdminTab =
   | "categories-edit"
   | "categories-delete"
   | "categories-assign"
+  | "blogs"
   | "settings";
 
 interface AdminSidebarProps {
@@ -275,6 +277,23 @@ export function AdminSidebar({
                 </div>
               ) : null}
             </div>
+
+            <button
+              type="button"
+              className={`adm-sb-item${activeTab === "blogs" ? " active" : ""}`}
+              onClick={() => {
+                setActiveTab("blogs");
+                onClose();
+              }}
+            >
+              <span className="adm-sb-item-l">
+                <Newspaper size={18} className="adm-sb-ic" />
+                <span>Blogs</span>
+              </span>
+              <span className="adm-sb-item-r">
+                <ChevronRight size={14} className="adm-sb-chev" />
+              </span>
+            </button>
           </nav>
         </div>
 
