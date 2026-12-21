@@ -48,6 +48,22 @@ export interface AdminCategory {
   kr?: string;
   lead?: string;
   intro?: string;
+  image?: string;
+  enabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminSubcategory {
+  id: string;
+  slug: string;
+  name: string;
+  kr?: string;
+  category: string;
+  art?: string;
+  mockup?: string;
+  desc?: string;
+  types: string[];
   enabled: boolean;
   createdAt: string;
   updatedAt: string;
@@ -75,6 +91,7 @@ export interface AdminStoreData {
   brands: Brand[];
   posts: Post[];
   categories: AdminCategory[];
+  subcategories?: AdminSubcategory[];
   products: AdminProduct[];
   submissions: Submission[];
   subscribers: Subscriber[];

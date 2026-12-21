@@ -207,22 +207,29 @@ export function SubCard({
   catKey,
   sub,
   index,
+  tint,
 }: {
-  catKey: CategoryKey;
+  catKey: string;
   sub: Subcategory;
   index: number;
+  tint?: string;
 }) {
-  const cat = CATS[catKey];
+  const cat = (CATS as Record<string, (typeof CATS)[CategoryKey]>)[catKey];
+  const imgSrc = sub.mockup
+    ? sub.mockup.startsWith("/images/")
+      ? `${BASE_PATH}${sub.mockup}`
+      : sub.mockup
+    : "";
   return (
     <Link
       className={`sub rv d${(index % 3) + 1}`}
-      href={`/products/${catKey}#${sub.slug}`}
+      href={`/products/${catKey}/${sub.slug}`}
     >
-      <div className="pic" style={{ background: cat.tint }}>
-        {sub.mockup ? (
+      <div className="pic" style={{ background: tint || cat?.tint || "#F2F2F2" }}>
+        {imgSrc ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
-            src={`${BASE_PATH}${sub.mockup}`}
+            src={imgSrc}
             alt={sub.name}
             className="prod-mockup"
           />
@@ -230,7 +237,7 @@ export function SubCard({
           <ProductArt kind={sub.art} />
         )}
       </div>
-      <span className="k">{sub.kr}</span>
+      {sub.kr ? <span className="k">{sub.kr}</span> : null}
       <h3>{sub.name}</h3>
       <p>{sub.desc}</p>
     </Link>

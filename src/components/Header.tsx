@@ -3,8 +3,29 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CATS } from "@/lib/catalog";
+import { CATS, type CategoryKey } from "@/lib/catalog";
 import { BrandLogo, Icon } from "./Icons";
+
+interface NavSub {
+  slug: string;
+  name: string;
+}
+
+interface NavCat {
+  slug: string;
+  name: string;
+  kr?: string;
+  subs: NavSub[];
+}
+
+const STATIC_NAV_CATS: NavCat[] = (
+  ["skincare-beauty", "food-beverages"] as CategoryKey[]
+).map((slug) => ({
+  slug,
+  name: CATS[slug].name,
+  kr: CATS[slug].kr,
+  subs: CATS[slug].subs.map((s) => ({ slug: s.slug, name: s.name })),
+}));
 
 const NAV_LINKS = [
   { href: "/brands", label: "Our Brands" },
@@ -21,6 +42,39 @@ export function Header() {
   const [megaOpen, setMegaOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [prevPathname, setPrevPathname] = useState(pathname);
+  const [navCats, setNavCats] = useState<NavCat[]>(STATIC_NAV_CATS);
+
+  useEffect(() => {
+    const apiUrl = (
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000"
+    ).replace(/\/$/, "");
+    fetch(`${apiUrl}/api/catalog`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then(
+        (
+          data: {
+            categories?: { slug: string; name: string; kr?: string }[];
+            subcategories?: { slug: string; name: string; category: string }[];
+          } | null
+        ) => {
+          if (!data?.categories?.length) return;
+          const subs = Array.isArray(data.subcategories)
+            ? data.subcategories
+            : [];
+          setNavCats(
+            data.categories.map((c) => ({
+              slug: c.slug,
+              name: c.name,
+              kr: c.kr,
+              subs: subs
+                .filter((s) => s.category === c.slug)
+                .map((s) => ({ slug: s.slug, name: s.name })),
+            }))
+          );
+        }
+      )
+      .catch(() => {});
+  }, []);
 
   if (pathname !== prevPathname) {
     setPrevPathname(pathname);
@@ -150,35 +204,34 @@ export function Header() {
                 Products
               </button>
               <div className="mega" id="megaP">
-                {(["skincare-beauty", "food-beverages"] as const).map((key) => {
-                  const cat = CATS[key];
-                  return (
-                    <div className="col" key={key}>
-                      <Link
-                        className="big"
-                        href={`/products/${key}`}
-                        onClick={() => setMegaOpen(false)}
-                      >
-                        {cat.name.replace("Korean ", "")}{" "}
+                {navCats.map((cat) => (
+                  <div className="col" key={cat.slug}>
+                    <Link
+                      className="big"
+                      href={`/products/${cat.slug}`}
+                      onClick={() => setMegaOpen(false)}
+                    >
+                      {cat.name.replace("Korean ", "")}{" "}
+                      {cat.kr ? (
                         <span
                           className="kr"
                           style={{ fontSize: ".8rem", color: "var(--persimmon)" }}
                         >
                           {cat.kr}
                         </span>
-                      </Link>
-                      {cat.subs.map((sub) => (
-                        <Link
-                          key={sub.slug}
-                          href={`/products/${key}#${sub.slug}`}
-                          onClick={() => setMegaOpen(false)}
-                        >
+                      ) : null}
+                    </Link>
+                    {cat.subs.map((sub) => (
+                      <Link
+                        key={sub.slug}
+                        href={`/products/${cat.slug}/${sub.slug}`}
+                        onClick={() => setMegaOpen(false)}
+                      >
                           {sub.name.replace("Korean ", "")}
                         </Link>
                       ))}
                     </div>
-                  );
-                })}
+                  ))}
                 <div className="feat">
                   <span className="kr" style={{ color: "var(--celadon)" }}>
                     도매
