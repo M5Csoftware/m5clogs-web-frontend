@@ -10,6 +10,9 @@ import {
 import { SubcategoryRailSection } from "@/components/SubcategoryRail";
 import { BASE_PATH } from "@/lib/config";
 import { CAPABILITIES, CATS, PATHS, PROCESS } from "@/lib/catalog";
+import { getLiveCatalog } from "@/lib/liveCatalog";
+
+export const dynamic = "force-dynamic";
 
 const MARQUEE_ITEMS: [string, string][] = [
   ["Skincare", "스킨케어"],
@@ -36,7 +39,16 @@ const AUDIENCE_TAGS = [
   "Korean manufacturers & brands",
 ];
 
-export default function HomePage() {
+export default async function HomePage() {
+  const liveCats = await getLiveCatalog();
+  const beautyCat = liveCats.find((c) => c.slug === "skincare-beauty");
+  const foodCat = liveCats.find((c) => c.slug === "food-beverages");
+  const extraCats = liveCats.filter(
+    (c) => c.slug !== "skincare-beauty" && c.slug !== "food-beverages"
+  );
+  const beautySubs = beautyCat ? beautyCat.subs : CATS["skincare-beauty"].subs;
+  const foodSubs = foodCat ? foodCat.subs : CATS["food-beverages"].subs;
+
   return (
     <>
       <section className="hero">
@@ -208,7 +220,7 @@ export default function HomePage() {
                 and personal care.
               </p>
               <div className="chips">
-                {CATS["skincare-beauty"].subs.slice(0, 5).map((s) => (
+                {beautySubs.slice(0, 5).map((s) => (
                   <span key={s.slug}>{s.name}</span>
                 ))}
               </div>
@@ -252,7 +264,7 @@ export default function HomePage() {
                 frozen specialty foods.
               </p>
               <div className="chips">
-                {CATS["food-beverages"].subs.slice(0, 5).map((s) => (
+                {foodSubs.slice(0, 5).map((s) => (
                   <span key={s.slug}>{s.name.replace("Korean ", "")}</span>
                 ))}
               </div>
@@ -283,8 +295,16 @@ export default function HomePage() {
         </div>
       </section>
 
-      <SubcategoryRailSection catKey="skincare-beauty" />
-      <SubcategoryRailSection catKey="food-beverages" dark />
+      <SubcategoryRailSection catKey="skincare-beauty" liveCat={beautyCat} />
+      <SubcategoryRailSection catKey="food-beverages" liveCat={foodCat} dark />
+      {extraCats.map((cat, idx) => (
+        <SubcategoryRailSection
+          key={cat.slug}
+          catKey={cat.slug}
+          liveCat={cat}
+          dark={idx % 2 === 1}
+        />
+      ))}
 
       <section className="pad dark" style={{ paddingTop: 0 }}>
         <div className="wrap">
