@@ -13,7 +13,6 @@ import { POSTS } from "@/lib/insights";
 import {
   getLiveCategory,
   resolveCatalogImage,
-  type LiveProduct,
 } from "@/lib/liveCatalog";
 
 export const dynamic = "force-dynamic";
@@ -37,61 +36,6 @@ export async function generateMetadata({
   };
 }
 
-function ProductCard({ p }: { p: LiveProduct }) {
-  return (
-    <div>
-      {p.image ? (
-        <div
-          style={{
-            height: "140px",
-            display: "grid",
-            placeItems: "center",
-            marginBottom: "14px",
-            background: "#fff",
-            borderRadius: "8px",
-            padding: "10px",
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={resolveCatalogImage(p.image)}
-            alt={p.name}
-            style={{
-              maxHeight: "120px",
-              maxWidth: "100%",
-              objectFit: "contain",
-              mixBlendMode: "multiply",
-            }}
-          />
-        </div>
-      ) : null}
-      {p.krName ? (
-        <span
-          className="kr"
-          style={{ fontSize: ".82rem", color: "var(--persimmon)" }}
-        >
-          {p.krName}
-        </span>
-      ) : null}
-      <h3 style={{ marginTop: "2px" }}>{p.name}</h3>
-      <p>{p.description}</p>
-      <div className="muted" style={{ fontSize: ".82rem", marginTop: "10px" }}>
-        {p.moq ? `MOQ: ${p.moq}` : ""}
-        {p.moq && p.sku ? " · " : ""}
-        {p.sku ? `SKU: ${p.sku}` : ""}
-      </div>
-      <div style={{ marginTop: "12px" }}>
-        <Link
-          className="tl"
-          href={`/partnerships?type=pricing&go=form&cat=${encodeURIComponent(p.name)}`}
-        >
-          Request trade pricing →
-        </Link>
-      </div>
-    </div>
-  );
-}
-
 export default async function CategoryPage({
   params,
 }: {
@@ -107,10 +51,6 @@ export default async function CategoryPage({
   const isB = key === "skincare-beauty";
   const isF = key === "food-beverages";
   const otherCats = all.filter((c) => c.slug !== key);
-  const matchedSubSlugs = new Set(cat.subs.map((s) => s.slug));
-  const ungroupedProducts = cat.products.filter(
-    (p) => !matchedSubSlugs.has(p.subcategory)
-  );
 
   const faqs: FaqItem[] = isB
     ? [
@@ -220,85 +160,68 @@ export default async function CategoryPage({
             ) : null}
 
             {cat.subs.map((s) => {
-              const subProducts = cat.products.filter(
+              const subCount = cat.products.filter(
                 (p) => p.subcategory === s.slug
-              );
+              ).length;
               return (
-                <div key={s.slug} id={s.slug}>
-                  <div className="subblock">
-                    <div className="pic rv" style={{ background: cat.tint }}>
-                      {s.mockup ? (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={resolveCatalogImage(s.mockup)}
-                          alt={s.name}
-                          className="prod-mockup"
-                        />
-                      ) : (
-                        <ProductArt kind={s.art} />
-                      )}
-                    </div>
-                    <div>
-                      {s.kr ? <span className="k">{s.kr}</span> : null}
-                      <h2>
-                        <Link
-                          href={`/products/${cat.slug}/${s.slug}`}
-                          style={{ color: "inherit", textDecoration: "none" }}
-                        >
-                          {s.name}
-                        </Link>
-                      </h2>
-                      <p>{s.desc}</p>
-                      {s.types.length > 0 ? (
-                        <div className="types">
-                          {s.types.map((t) => (
-                            <span key={t}>{t}</span>
-                          ))}
-                        </div>
-                      ) : null}
-                      <p className="muted" style={{ fontSize: ".9rem" }}>
-                        We list only products M5C Logs imports or plans to offer.
-                      </p>
-                      <div className="ctas">
-                        <Link
-                          className="btn btn-ink btn-sm"
-                          href={`/products/${cat.slug}/${s.slug}`}
-                        >
-                          View products
-                        </Link>
-                        <Link
-                          className="btn btn-o btn-sm"
-                          href={`/partnerships?type=pricing&go=form&cat=${encodeURIComponent(s.name)}`}
-                        >
-                          Request pricing
-                        </Link>
+                <div className="subblock" key={s.slug} id={s.slug}>
+                  <Link
+                    className="pic rv"
+                    style={{ background: cat.tint, display: "grid", placeItems: "center" }}
+                    href={`/products/${cat.slug}/${s.slug}`}
+                  >
+                    {s.mockup ? (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={resolveCatalogImage(s.mockup)}
+                        alt={s.name}
+                        className="prod-mockup"
+                      />
+                    ) : (
+                      <ProductArt kind={s.art} />
+                    )}
+                  </Link>
+                  <div>
+                    {s.kr ? <span className="k">{s.kr}</span> : null}
+                    <h2>
+                      <Link
+                        href={`/products/${cat.slug}/${s.slug}`}
+                        style={{ color: "inherit", textDecoration: "none" }}
+                      >
+                        {s.name}
+                      </Link>
+                    </h2>
+                    <p>{s.desc}</p>
+                    {s.types.length > 0 ? (
+                      <div className="types">
+                        {s.types.map((t) => (
+                          <span key={t}>{t}</span>
+                        ))}
                       </div>
+                    ) : null}
+                    <p className="muted" style={{ fontSize: ".9rem" }}>
+                      {subCount > 0
+                        ? `${subCount} ${subCount === 1 ? "product" : "products"} available`
+                        : "We list only products M5C Logs imports or plans to offer."}
+                    </p>
+                    <div className="ctas">
+                      <Link
+                        className="btn btn-ink btn-sm"
+                        href={`/products/${cat.slug}/${s.slug}`}
+                      >
+                        View products{subCount > 0 ? ` (${subCount})` : ""}
+                      </Link>
+                      <Link
+                        className="btn btn-o btn-sm"
+                        href={`/partnerships?type=pricing&go=form&cat=${encodeURIComponent(s.name)}`}
+                      >
+                        Request pricing
+                      </Link>
                     </div>
                   </div>
-
-                  {subProducts.length > 0 ? (
-                    <div className="cards2" style={{ marginTop: "22px" }}>
-                      {subProducts.map((p) => (
-                        <ProductCard key={p.id} p={p} />
-                      ))}
-                    </div>
-                  ) : null}
                 </div>
               );
             })}
-
-            {ungroupedProducts.length > 0 ? (
-              <div style={{ marginTop: "56px" }}>
-                <h2 style={{ fontSize: "2.2rem", marginBottom: "20px" }}>
-                  Featured catalogue items
-                </h2>
-                <div className="cards2">
-                  {ungroupedProducts.map((p) => (
-                    <ProductCard key={p.id} p={p} />
-                  ))}
-                </div>
-              </div>
-            ) : null}
 
             <h2 style={{ marginTop: "60px", fontSize: "2.4rem" }}>
               Frequently asked questions

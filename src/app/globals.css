@@ -350,8 +350,9 @@ footer .topline h2{color:#fff;max-width:14ch;margin:0}
 .crumbs a{color:var(--ink)}
 .crumbs span[aria-hidden]{margin:0 8px;color:#B5AC9F}
 .split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:64px;align-items:start}
-@media (max-width:960px){.split{grid-template-columns:minmax(0,1fr);gap:36px}}
-.side{position:sticky;top:110px;border-radius:28px;background:var(--ink);color:#fff;padding:30px}
+.split > aside{align-self:stretch}
+@media (max-width:960px){.split{grid-template-columns:minmax(0,1fr);gap:36px}.split > aside{align-self:auto}}
+.side{position:sticky;top:max(110px,calc(50vh - 240px));border-radius:28px;background:var(--ink);color:#fff;padding:30px}
 .side p{color:#C3C8CF}
 .side .btn{width:100%;margin-top:8px}
 .side hr{border:0;border-top:1px solid #30343E;margin:22px 0}
