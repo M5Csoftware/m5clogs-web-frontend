@@ -53,6 +53,7 @@ const orgJsonLd = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "M5C Logistics",
+  legalName: "M 5 Continent Logistics Solution Pvt Ltd",
   url: "https://www.m5clogs.in/",
   description:
     "Importer and distributor of Korean skincare, beauty, food and beverage products in India.",

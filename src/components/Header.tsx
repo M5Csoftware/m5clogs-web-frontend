@@ -28,7 +28,6 @@ const STATIC_NAV_CATS: NavCat[] = (
 }));
 
 const NAV_LINKS = [
-  { href: "/brands", label: "Our Brands" },
   { href: "/import-distribution", label: "Import & Export" },
   { href: "/partnerships", label: "Partnerships" },
   { href: "/insights", label: "Insights" },

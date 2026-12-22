@@ -20,7 +20,8 @@ export default function TermsPage() {
       <section className="pad-s">
         <div className="wrap" style={{ maxWidth: "780px" }}>
           <p>
-            Website terms of use for M5C Logistics are published here.
+            Website terms of use for M 5 Continent Logistics Solution Pvt Ltd
+            are published here.
           </p>
         </div>
       </section>
