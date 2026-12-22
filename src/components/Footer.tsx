@@ -157,9 +157,6 @@ export function Footer() {
                   For Korean brands
                 </Link>
               </li>
-              <li>
-                <Link href="/brands">Our brands</Link>
-              </li>
             </ul>
           </div>
 
@@ -217,7 +214,10 @@ export function Footer() {
         </p>
 
         <div className="legal">
-          <span>© {new Date().getFullYear()} M5C Logistics. All rights reserved.</span>
+          <span>
+            © {new Date().getFullYear()} M 5 Continent Logistics Solution Pvt
+            Ltd. All rights reserved.
+          </span>
           <span>
             <Link href="/privacy">Privacy</Link> &nbsp;·&nbsp;{" "}
             <Link href="/terms">Terms</Link>

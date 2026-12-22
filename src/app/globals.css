@@ -105,7 +105,7 @@ p{margin:0 0 1em;max-width:66ch}
 
 /* sections */
 section{position:relative}
-.pad{padding:120px 0}.pad-s{padding:80px 0}
+.pad{padding:120px 0}.pad-s{padding:20px 0 56px}
 @media (max-width:760px){.pad{padding:80px 0}.pad-s{padding:56px 0}}
 .paper{background:var(--paper)}
 .dark{background:var(--ink);color:#E8E6E1}
@@ -340,13 +340,15 @@ footer .topline h2{color:#fff;max-width:14ch;margin:0}
 @media (max-width:560px){footer .cols{grid-template-columns:1fr}}
 
 /* inner pages */
-.phero{padding:70px 0 70px;position:relative;overflow:hidden}
+.phero{padding:36px 0 18px;position:relative;overflow:hidden}
+.phero .lead{margin-bottom:0}
+.prose > h2:first-child{margin-top:0}
 .phero .in{display:grid;grid-template-columns:1.3fr .7fr;gap:40px;align-items:center}
 .phero h1{font-size:clamp(2.7rem,5.6vw,5rem)}
 .phero .hg{font-family:var(--kr);font-size:clamp(5rem,12vw,11rem);line-height:1;color:var(--jade);opacity:.12;text-align:right}
 .phero .art{justify-self:end;width:min(320px,100%)}
 @media (max-width:860px){.phero .in{grid-template-columns:1fr}.phero .hg,.phero .art{display:none}.phero{padding:40px 0 30px}}
-.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:24px}
+.crumbs{font-size:.85rem;color:var(--muted);margin-bottom:14px}
 .crumbs a{color:var(--ink)}
 .crumbs span[aria-hidden]{margin:0 8px;color:#B5AC9F}
 .split{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:64px;align-items:start}

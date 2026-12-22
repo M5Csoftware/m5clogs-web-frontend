@@ -420,9 +420,6 @@ export default async function HomePage() {
                 products to Indian retailers, wholesalers and online sellers.
               </p>
             </div>
-            <Link className="btn btn-o" href="/brands">
-              Our brands <Icon name="arrow" />
-            </Link>
           </div>
 
           <BrandWall />

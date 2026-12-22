@@ -21,7 +21,8 @@ export default function PrivacyPage() {
         <div className="wrap" style={{ maxWidth: "780px" }}>
           <p>
             Privacy policy (Digital Personal Data Protection Act, 2023) and
-            cookie notice details are published here.
+            cookie notice details for M 5 Continent Logistics Solution Pvt Ltd
+            are published here.
           </p>
         </div>
       </section>
