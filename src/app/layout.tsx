@@ -1,5 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Jost, Noto_Sans_KR } from "next/font/google";
+import { ToastContainer } from "react-toastify";
+import "react-toastify/dist/ReactToastify.css";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { MobileBar } from "@/components/MobileBar";
@@ -94,6 +96,15 @@ export default function RootLayout({
         <MobileBar />
         <PreviewBanner />
         <RevealObserver />
+        <ToastContainer
+          position="top-right"
+          autoClose={3200}
+          hideProgressBar={false}
+          newestOnTop
+          closeOnClick
+          pauseOnHover
+          theme="light"
+        />
       </body>
     </html>
   );

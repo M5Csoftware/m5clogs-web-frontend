@@ -207,6 +207,12 @@ const LEADERS = [
     role: "Director",
     bio: "A decade in logistics, focused on sales growth, pricing and the import business. Keeps rates competitive, billing accurate and the team aligned with what clients need.",
   },
+  {
+    initials: "MS",
+    name: "Mansi Shekhawat",
+    role: "Overseas Business Development Manager, Imports",
+    bio: "Leads M5C's Korea import vertical, building a direct Korea-to-India trade lane for K-beauty, K-food and allied categories. Fluent in Korean, she coordinates directly with Korean suppliers while M5C manages freight, clearance, warehousing and delivery.",
+  },
 ];
 
 const MARKETS = [
@@ -276,6 +282,7 @@ export default function AboutPage() {
               <div
                 key={s.label}
                 role="listitem"
+                className="about-card"
                 style={{
                   background: "#fff",
                   border: "1px solid var(--line)",
@@ -409,6 +416,7 @@ export default function AboutPage() {
               <Link
                 key={op.title}
                 href={op.href}
+                className="about-card"
                 style={{
                   display: "flex",
                   flexDirection: "column",
@@ -420,7 +428,7 @@ export default function AboutPage() {
                   color: "inherit",
                 }}
               >
-                <div style={{ height: "150px", background: "#F4F4F4" }}>
+                <div className="op-media" style={{ height: "150px", background: "#F4F4F4" }}>
                   {op.art}
                 </div>
                 <div style={{ padding: "18px 20px" }}>
@@ -443,10 +451,10 @@ export default function AboutPage() {
       {/* Leadership */}
       <section aria-labelledby="lead-h" style={{ padding: "56px 0" }}>
         <div className="wrap">
-          <div style={{ maxWidth: "620px", marginBottom: "28px" }}>
+          <div style={{ maxWidth: "620px", marginBottom: "32px" }}>
             <span className="eyebrow">Leadership</span>
             <h2 id="lead-h" style={{ margin: "6px 0 8px" }}>
-              Leadership
+              Our Team
             </h2>
             <p className="muted" style={{ margin: 0 }}>
               Long industry experience, with hands-on management of every lane.
@@ -456,63 +464,124 @@ export default function AboutPage() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-              gap: "20px",
+              gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+              gap: "24px",
             }}
           >
-            {LEADERS.map((l) => (
-              <article
-                key={l.name}
-                style={{
-                  display: "flex",
-                  gap: "18px",
-                  alignItems: "flex-start",
-                  background: "#fff",
-                  border: "1px solid var(--line)",
-                  borderRadius: "12px",
-                  padding: "24px",
-                }}
-              >
-                <span
-                  aria-hidden="true"
+            {LEADERS.map((l, idx) => {
+              const tags =
+                idx === 0
+                  ? ["Strategy", "30 yrs exp.", "Carrier network"]
+                  : idx === 1
+                    ? ["Sales & Pricing", "10 yrs exp.", "Imports"]
+                    : ["Korea → India", "Fluent Korean", "Sourcing & MOQ"];
+              return (
+                <article
+                  key={l.name}
+                  className="about-card"
                   style={{
-                    width: "52px",
-                    height: "52px",
-                    borderRadius: "12px",
-                    background: "var(--persimmon)",
-                    color: "#fff",
-                    display: "grid",
-                    placeItems: "center",
-                    fontWeight: 700,
-                    fontSize: "1.05rem",
-                    flexShrink: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                    background: "#fff",
+                    border: "1px solid var(--line)",
+                    borderTop: "3px solid var(--persimmon)",
+                    borderRadius: "14px",
+                    padding: "28px 26px 24px",
+                    boxShadow: "0 10px 30px -22px rgba(17,17,17,.16)",
                   }}
                 >
-                  {l.initials}
-                </span>
-                <div>
-                  <h3 style={{ margin: "0 0 2px", fontSize: "1.3rem" }}>
-                    {l.name}
-                  </h3>
-                  <p
+                  <div
                     style={{
-                      margin: "0 0 10px",
-                      fontSize: ".88rem",
-                      fontWeight: 600,
-                      color: "var(--persimmon)",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "14px",
+                      marginBottom: "18px",
                     }}
                   >
-                    {l.role}
-                  </p>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        width: "54px",
+                        height: "54px",
+                        borderRadius: "999px",
+                        background: "var(--ink)",
+                        color: "#fff",
+                        display: "grid",
+                        placeItems: "center",
+                        fontWeight: 700,
+                        fontSize: "1.05rem",
+                        letterSpacing: "0.03em",
+                        flexShrink: 0,
+                        boxShadow: "0 0 0 4px var(--paper)",
+                      }}
+                    >
+                      {l.initials}
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <h3 style={{ margin: "0 0 4px", fontSize: "1.28rem", lineHeight: 1.15 }}>
+                        {l.name}
+                      </h3>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: ".8rem",
+                          fontWeight: 600,
+                          color: "var(--persimmon)",
+                          lineHeight: 1.3,
+                        }}
+                      >
+                        {l.role}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      height: "1px",
+                      background: "var(--line)",
+                      marginBottom: "16px",
+                    }}
+                  />
+
                   <p
                     className="muted"
-                    style={{ margin: 0, fontSize: ".92rem", lineHeight: 1.55 }}
+                    style={{
+                      margin: "0 0 20px",
+                      fontSize: ".93rem",
+                      lineHeight: 1.62,
+                    }}
                   >
                     {l.bio}
                   </p>
-                </div>
-              </article>
-            ))}
+
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: "6px",
+                      marginTop: "auto",
+                    }}
+                  >
+                    {tags.map((tag) => (
+                      <span
+                        key={tag}
+                        style={{
+                          fontSize: ".75rem",
+                          fontWeight: 500,
+                          padding: "4px 10px",
+                          borderRadius: "999px",
+                          background: "var(--paper)",
+                          border: "1px solid var(--line)",
+                          color: "var(--ink)",
+                        }}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -550,6 +619,7 @@ export default function AboutPage() {
             {MARKETS.map((m) => (
               <div
                 key={m.code}
+                className="about-card"
                 style={{
                   background: "#fff",
                   border: "1px solid var(--line)",
@@ -622,6 +692,7 @@ export default function AboutPage() {
             {VALUES.map((v) => (
               <div
                 key={v.title}
+                className="about-card"
                 style={{
                   background: "#fff",
                   border: "1px solid var(--line)",

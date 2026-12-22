@@ -2,6 +2,7 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { toast } from "react-toastify";
 import { usePathname } from "next/navigation";
 import { BASE_PATH, CONFIG, getWhatsAppHref, trackEvent } from "@/lib/config";
 import { POSTS } from "@/lib/insights";
@@ -35,7 +36,14 @@ export function Footer() {
         type: "newsletter",
         email: email.trim(),
       }),
-    }).catch(() => {});
+    })
+      .then((res) => {
+        if (res.ok) toast.success("Subscribed! Thanks for joining.");
+        else toast.error("Could not subscribe. Please try again.");
+      })
+      .catch(() => {
+        toast.error("Unable to reach server. Please try again.");
+      });
     setSubmitted(true);
     setEmail("");
   };

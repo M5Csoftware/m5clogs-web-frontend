@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "react-toastify";
 import { BASE_PATH, CONFIG, trackEvent } from "@/lib/config";
 import { Icon } from "./Icons";
 
@@ -53,7 +54,14 @@ export function ContactForm({ defaultTopic }: { defaultTopic?: string }) {
         topic,
         message,
       }),
-    }).catch(() => {});
+    })
+      .then((res) => {
+        if (res.ok) toast.success("Message sent! We'll reply shortly.");
+        else toast.error("Could not send message. Please try again.");
+      })
+      .catch(() => {
+        toast.error("Unable to reach server. Please try again.");
+      });
     setSubmitted(true);
   };
 

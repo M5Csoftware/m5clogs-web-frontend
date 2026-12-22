@@ -10,10 +10,7 @@ import {
   type FaqItem,
 } from "@/components/SharedBlocks";
 import { POSTS } from "@/lib/insights";
-import {
-  getLiveCategory,
-  resolveCatalogImage,
-} from "@/lib/liveCatalog";
+import { getLiveCategory, resolveCatalogImage } from "@/lib/liveCatalog";
 
 export const dynamic = "force-dynamic";
 
@@ -128,7 +125,9 @@ export default async function CategoryPage({
         currentPath={`/products/${key}`}
         title={cat.name}
         lead={cat.lead}
-        artKey={heroMockup ? undefined : isF ? "noodles" : cat.subs[0]?.art || "jar"}
+        artKey={
+          heroMockup ? undefined : isF ? "noodles" : cat.subs[0]?.art || "jar"
+        }
         mockup={
           heroMockup
             ? {
@@ -144,84 +143,205 @@ export default async function CategoryPage({
         <div className="wrap split">
           <div>
             {cat.intro ? (
-              <p className="lead" style={{ marginBottom: "30px" }}>
+              <p className="lead" style={{ marginBottom: "28px" }}>
                 {cat.intro}
               </p>
             ) : null}
 
-            {cat.subs.length > 0 ? (
-              <nav className="subnav" aria-label="Subcategories">
-                {cat.subs.map((s) => (
-                  <Link key={s.slug} href={`/products/${cat.slug}/${s.slug}`}>
-                    {s.name}
-                  </Link>
-                ))}
-              </nav>
-            ) : null}
-
-            {cat.subs.map((s) => {
-              const subCount = cat.products.filter(
-                (p) => p.subcategory === s.slug
-              ).length;
-              return (
-                <div className="subblock" key={s.slug} id={s.slug}>
-                  <Link
-                    className="pic rv"
-                    style={{ background: cat.tint, display: "grid", placeItems: "center" }}
-                    href={`/products/${cat.slug}/${s.slug}`}
+            <div
+              style={{
+                display: "grid",
+                gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
+                gap: "20px",
+              }}
+            >
+              {cat.subs.map((s) => {
+                const subCount = cat.products.filter(
+                  (p) => p.subcategory === s.slug
+                ).length;
+                return (
+                  <article
+                    key={s.slug}
+                    id={s.slug}
+                    className="cat-card"
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      background: "#fff",
+                      border: "1px solid var(--line)",
+                      borderRadius: "14px",
+                      overflow: "hidden",
+                    }}
                   >
-                    {s.mockup ? (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={resolveCatalogImage(s.mockup)}
-                        alt={s.name}
-                        className="prod-mockup"
-                      />
-                    ) : (
-                      <ProductArt kind={s.art} />
-                    )}
-                  </Link>
-                  <div>
-                    {s.kr ? <span className="k">{s.kr}</span> : null}
-                    <h2>
-                      <Link
-                        href={`/products/${cat.slug}/${s.slug}`}
-                        style={{ color: "inherit", textDecoration: "none" }}
-                      >
-                        {s.name}
-                      </Link>
-                    </h2>
-                    <p>{s.desc}</p>
-                    {s.types.length > 0 ? (
-                      <div className="types">
-                        {s.types.map((t) => (
-                          <span key={t}>{t}</span>
-                        ))}
+                    <Link
+                      href={`/products/${cat.slug}/${s.slug}`}
+                      className="cat-media"
+                      style={{
+                        position: "relative",
+                        height: "196px",
+                        background: cat.tint,
+                        display: "grid",
+                        placeItems: "center",
+                        padding: "20px",
+                        textDecoration: "none",
+                        borderBottom: "1px solid var(--line)",
+                      }}
+                    >
+                      {subCount > 0 ? (
+                        <span
+                          style={{
+                            position: "absolute",
+                            top: "12px",
+                            right: "12px",
+                            background: "#fff",
+                            border: "1px solid var(--line)",
+                            color: "var(--ink)",
+                            fontSize: ".74rem",
+                            fontWeight: 700,
+                            padding: "4px 10px",
+                            borderRadius: "999px",
+                            zIndex: 2,
+                          }}
+                        >
+                          {subCount} {subCount === 1 ? "item" : "items"}
+                        </span>
+                      ) : null}
+                      {s.mockup ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img
+                          src={resolveCatalogImage(s.mockup)}
+                          alt={s.name}
+                          style={{
+                            maxHeight: "148px",
+                            maxWidth: "100%",
+                            objectFit: "contain",
+                            mixBlendMode: "multiply",
+                          }}
+                        />
+                      ) : (
+                        <div
+                          style={{
+                            width: "110px",
+                            height: "110px",
+                            color: "var(--ink)",
+                          }}
+                        >
+                          <ProductArt kind={s.art} />
+                        </div>
+                      )}
+                    </Link>
+
+                    <div
+                      style={{
+                        display: "flex",
+                        flexDirection: "column",
+                        flex: 1,
+                        padding: "20px",
+                        gap: "10px",
+                      }}
+                    >
+                      <div>
+                        {s.kr ? (
+                          <span
+                            className="kr"
+                            style={{
+                              fontSize: ".8rem",
+                              color: "var(--persimmon)",
+                              display: "block",
+                              marginBottom: "4px",
+                            }}
+                          >
+                            {s.kr}
+                          </span>
+                        ) : null}
+                        <h2
+                          style={{
+                            fontSize: "1.42rem",
+                            lineHeight: 1.2,
+                            margin: 0,
+                          }}
+                        >
+                          <Link
+                            href={`/products/${cat.slug}/${s.slug}`}
+                            style={{ color: "inherit", textDecoration: "none" }}
+                          >
+                            {s.name}
+                          </Link>
+                        </h2>
                       </div>
-                    ) : null}
-                    <p className="muted" style={{ fontSize: ".9rem" }}>
-                      {subCount > 0
-                        ? `${subCount} ${subCount === 1 ? "product" : "products"} available`
-                        : "We list only products M5C Logs imports or plans to offer."}
-                    </p>
-                    <div className="ctas">
-                      <Link
-                        className="btn btn-ink btn-sm"
-                        href={`/products/${cat.slug}/${s.slug}`}
+
+                      <p
+                        className="muted"
+                        style={{
+                          fontSize: ".9rem",
+                          lineHeight: 1.5,
+                          margin: 0,
+                        }}
                       >
-                        View products{subCount > 0 ? ` (${subCount})` : ""}
-                      </Link>
-                      <Link
-                        className="btn btn-o btn-sm"
-                        href={`/partnerships?type=pricing&go=form&cat=${encodeURIComponent(s.name)}`}
+                        {s.desc}
+                      </p>
+
+                      {s.types.length > 0 ? (
+                        <div
+                          style={{
+                            display: "flex",
+                            flexWrap: "wrap",
+                            gap: "6px",
+                            marginTop: "2px",
+                          }}
+                        >
+                          {s.types.slice(0, 4).map((t) => (
+                            <span
+                              key={t}
+                              style={{
+                                fontSize: ".75rem",
+                                fontWeight: 500,
+                                padding: "4px 10px",
+                                borderRadius: "999px",
+                                background: "var(--paper)",
+                                border: "1px solid var(--line)",
+                                color: "var(--ink)",
+                              }}
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </div>
+                      ) : null}
+
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "8px",
+                          flexWrap: "wrap",
+                          marginTop: "auto",
+                          paddingTop: "14px",
+                        }}
                       >
-                        Request pricing
-                      </Link>
+                        <Link
+                          className="btn btn-ink btn-sm"
+                          href={`/products/${cat.slug}/${s.slug}`}
+                          style={{ flex: 1, justifyContent: "center" }}
+                        >
+                          View products →
+                        </Link>
+                        <Link
+                          className="btn btn-sm"
+                          href={`/partnerships?type=pricing&go=form&cat=${encodeURIComponent(s.name)}`}
+                          style={{
+                            border: "1px solid var(--line)",
+                            background: "#fff",
+                            color: "var(--ink)",
+                          }}
+                        >
+                          Pricing
+                        </Link>
+                      </div>
                     </div>
-                  </div>
-                </div>
-              );
-            })}
+                  </article>
+                );
+              })}
+            </div>
 
             <h2 style={{ marginTop: "60px", fontSize: "2.4rem" }}>
               Frequently asked questions

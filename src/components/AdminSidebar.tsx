@@ -65,8 +65,8 @@ export function AdminSidebar({
   onClose,
   counts,
 }: AdminSidebarProps) {
-  const [productFolderOpen, setProductFolderOpen] = useState(true);
-  const [categoryFolderOpen, setCategoryFolderOpen] = useState(true);
+  const [productFolderOpen, setProductFolderOpen] = useState(false);
+  const [categoryFolderOpen, setCategoryFolderOpen] = useState(false);
   const isProductTab = activeTab.startsWith("products-");
   const isCategoryTab = activeTab.startsWith("categories-");
 
