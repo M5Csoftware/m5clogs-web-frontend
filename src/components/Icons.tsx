@@ -265,25 +265,45 @@ export function Icon({ name, width, height, className }: IconProps) {
       );
     case "wa":
       return (
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...sizeProps}>
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          {...sizeProps}
+        >
           <path d="M12 2a10 10 0 00-8.6 15.1L2 22l5-1.3A10 10 0 1012 2zm0 18.2a8.2 8.2 0 01-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1112 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.6.8-.8 1-.3.2-.5.1a6.7 6.7 0 01-3.3-2.9c-.3-.4.3-.4.7-1.4a.5.5 0 000-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 00-.7.3 3 3 0 00-.9 2.2 5.2 5.2 0 001.1 2.7 11.8 11.8 0 004.5 4c1.7.7 2.3.8 3.1.7a2.7 2.7 0 001.8-1.3 2.2 2.2 0 00.2-1.3c-.1-.1-.3-.2-.5-.3z" />
         </svg>
       );
     case "li":
       return (
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...sizeProps}>
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          {...sizeProps}
+        >
           <path d="M4.98 3.5a2.5 2.5 0 11-.01 5 2.5 2.5 0 01.01-5zM3 9.5h4V21H3zM9.5 9.5h3.8v1.6h.06c.53-1 1.83-2.06 3.77-2.06 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5.1c0-1.22-.02-2.79-1.7-2.79-1.7 0-1.96 1.33-1.96 2.7V21h-4z" />
         </svg>
       );
     case "fb":
       return (
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...sizeProps}>
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          {...sizeProps}
+        >
           <path d="M14 8V6c0-.9.6-1 1-1h3V1h-4c-4 0-5 3-5 5v2H6v4h3v11h5V12h3.5l.5-4z" />
         </svg>
       );
     case "x":
       return (
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...sizeProps}>
+        <svg
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+          {...sizeProps}
+        >
           <path d="M17.8 3h3.3l-7.2 8.2L22.4 21h-6.6l-5.2-6.8L4.7 21H1.4l7.7-8.8L1 3h6.8l4.7 6.2zm-1.2 16h1.8L7.4 4.9H5.5z" />
         </svg>
       );
@@ -327,9 +347,37 @@ export function BrandLogo() {
   return (
     <>
       <BrandMark />
-      <span>
-        <b>M5C Logistics</b>
-        <small>Korea → India</small>
+      <span
+        style={{
+          display: "inline-flex",
+          flexDirection: "column",
+          alignItems: "start",
+          textAlign: "left",
+          lineHeight: 1.05,
+        }}
+      >
+        <b
+          style={{
+            fontSize: "1.6rem",
+            lineHeight: 1.05,
+            letterSpacing: "0.01em",
+            whiteSpace: "nowrap",
+          }}
+        >
+          M5 Continents
+        </b>
+        <small
+          style={{
+            fontSize: ".7rem",
+            lineHeight: 1.15,
+            letterSpacing: "0.04em",
+            marginTop: "2px",
+            whiteSpace: "nowrap",
+            paddingLeft: "2px",
+          }}
+        >
+          Logistics Solution Pvt Ltd
+        </small>
       </span>
     </>
   );

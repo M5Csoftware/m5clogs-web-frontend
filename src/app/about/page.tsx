@@ -210,12 +210,12 @@ const LEADERS = [
 ];
 
 const MARKETS = [
+  { code: "KR", label: "Korea, imports" },
   { code: "UK", label: "United Kingdom" },
   { code: "EU", label: "Europe" },
   { code: "US", label: "United States" },
   { code: "CA", label: "Canada" },
   { code: "AU", label: "Australia" },
-  { code: "KR", label: "Korea, imports" },
 ];
 
 const HUBS = [
