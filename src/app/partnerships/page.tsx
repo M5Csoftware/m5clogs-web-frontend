@@ -4,6 +4,7 @@ import { EnquiryForm } from "@/components/EnquiryForm";
 import { Icon } from "@/components/Icons";
 import { PageHero, WhatsAppButton } from "@/components/SharedBlocks";
 import { ENQ_TYPES, type IconKey } from "@/lib/catalog";
+import { BASE_PATH } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Korean Products Distributor Partnerships India | M5C Logistics",
@@ -78,6 +79,23 @@ export default async function PartnershipsPage({
       <section className="pad-s">
         <div className="wrap">
           <div
+            style={{
+              borderRadius: "14px",
+              overflow: "hidden",
+              border: "1px solid var(--line)",
+              marginBottom: "28px",
+              aspectRatio: "21 / 7",
+              background: "#F4F4F4",
+            }}
+          >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`${BASE_PATH}/images/site/export-desk-team-1200.webp`}
+              alt="M5C Logistics export and partnerships team"
+              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+            />
+          </div>
+          <div
             className="grid4"
             style={{
               gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))",
@@ -124,6 +142,23 @@ export default async function PartnershipsPage({
           </div>
 
           <div>
+            <div
+              style={{
+                borderRadius: "14px",
+                overflow: "hidden",
+                border: "1px solid var(--line)",
+                marginBottom: "24px",
+                aspectRatio: "16 / 10",
+                background: "#F4F4F4",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${BASE_PATH}/images/site/quote-business-owner-1200.webp`}
+                alt="Business owner requesting a wholesale quote"
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
+            </div>
             <h2 style={{ fontSize: "2.4rem" }}>What happens next</h2>
             <ol className="steps">
               <li>

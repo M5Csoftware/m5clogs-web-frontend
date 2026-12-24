@@ -8,6 +8,7 @@ import {
   type FaqItem,
 } from "@/components/SharedBlocks";
 import { CATS } from "@/lib/catalog";
+import { BASE_PATH } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Korean Skincare Wholesale Supplier in India | M5C Logistics",
@@ -65,6 +66,23 @@ export default function KoreanSkincareWholesalePage() {
       <section className="pad-s">
         <div className="wrap split">
           <div>
+            <div
+              style={{
+                borderRadius: "14px",
+                overflow: "hidden",
+                border: "1px solid var(--line)",
+                marginBottom: "28px",
+                aspectRatio: "16 / 8",
+                background: "#F4F4F4",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${BASE_PATH}/images/site/fba-pallet-1200.webp`}
+                alt="Wholesale skincare pallet ready for retail distribution"
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
+            </div>
             <h2 style={{ fontSize: "2.4rem" }}>Who we supply</h2>
             <ul className="ticks">
               {WHO.map((w) => (

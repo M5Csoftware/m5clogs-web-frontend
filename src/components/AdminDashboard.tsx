@@ -235,7 +235,9 @@ export function AdminDashboard({
       });
       const json = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setPassMsg({ type: "err", text: json.error || "Unable to update password." });
+        const err = json.error || "Unable to update password.";
+        setPassMsg({ type: "err", text: err });
+        notify.error(err);
         return;
       }
       setCurPass("");
@@ -245,6 +247,7 @@ export function AdminDashboard({
       showToast("Admin password updated.");
     } catch {
       setPassMsg({ type: "err", text: "Unable to reach server." });
+      notify.error("Unable to reach server.");
     } finally {
       setPassSaving(false);
     }

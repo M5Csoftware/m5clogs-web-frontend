@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Icon } from "@/components/Icons";
 import { CtaBand, PageHero } from "@/components/SharedBlocks";
 import { CAPABILITIES, PROCESS } from "@/lib/catalog";
+import { BASE_PATH } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Korea to India Import & Export | M5C Logistics",
@@ -29,6 +30,23 @@ export default function ImportDistributionPage() {
       <section className="pad-s">
         <div className="wrap split">
           <div>
+            <div
+              style={{
+                borderRadius: "14px",
+                overflow: "hidden",
+                border: "1px solid var(--line)",
+                marginBottom: "20px",
+                aspectRatio: "16 / 8",
+                background: "#F4F4F4",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${BASE_PATH}/images/site/hero-cargo-plane-sunset-1200.webp`}
+                alt="International air cargo freight plane at sunset"
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
+            </div>
             {CAPABILITIES.map((cap, i) => (
               <div
                 key={cap.title}
@@ -61,7 +79,25 @@ export default function ImportDistributionPage() {
               </div>
             ))}
 
-            <h2 style={{ marginTop: "50px", fontSize: "2.4rem" }}>
+            <div
+              style={{
+                borderRadius: "14px",
+                overflow: "hidden",
+                border: "1px solid var(--line)",
+                marginTop: "36px",
+                marginBottom: "18px",
+                aspectRatio: "16 / 8",
+                background: "#F4F4F4",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${BASE_PATH}/images/site/delivery-abroad-1200.webp`}
+                alt="Last-mile delivery of international shipments"
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
+            </div>
+            <h2 style={{ marginTop: "12px", fontSize: "2.4rem" }}>
               The journey
             </h2>
             <ol className="steps">
@@ -88,6 +124,22 @@ export default function ImportDistributionPage() {
 
           <aside>
             <div className="side">
+              <div
+                style={{
+                  borderRadius: "10px",
+                  overflow: "hidden",
+                  marginBottom: "16px",
+                  aspectRatio: "16 / 10",
+                  background: "#F4F4F4",
+                }}
+              >
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={`${BASE_PATH}/images/site/export-documents-stamp-1200.webp`}
+                  alt="Import and export clearance documentation"
+                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                />
+              </div>
               <h3 style={{ color: "var(--ink)", font: "400 1.8rem/1.1 var(--serif)" }}>
                 Start an order
               </h3>
