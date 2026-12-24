@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { toast as notify } from "react-toastify";
 import {
   Menu,
   ExternalLink,
@@ -76,12 +77,11 @@ export function AdminDashboard({
   const [data, setData] = useState<AdminStoreData | null>(initialData);
   const [tab, setTab] = useState<AdminTab>("dashboard");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [toast, setToast] = useState("");
   const [saving, setSaving] = useState(false);
 
   // Forms filters & selection
   const [formKindFilter, setFormKindFilter] = useState<
-    "all" | "contact" | "availability" | "newsletter"
+    "all" | "contact" | "enquiry" | "newsletter"
   >("all");
   const [formSearch, setFormSearch] = useState("");
   const [selectedForm, setSelectedForm] = useState<Submission | null>(null);
@@ -201,9 +201,65 @@ export function AdminDashboard({
     }
   );
 
+  // Change password form
+  const [curPass, setCurPass] = useState("");
+  const [newPass, setNewPass] = useState("");
+  const [confirmPass, setConfirmPass] = useState("");
+  const [passMsg, setPassMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
+  const [passSaving, setPassSaving] = useState(false);
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPassMsg(null);
+    if (!curPass) {
+      setPassMsg({ type: "err", text: "Enter your current password." });
+      return;
+    }
+    if (newPass.length < 6) {
+      setPassMsg({ type: "err", text: "New password must be at least 6 characters." });
+      return;
+    }
+    if (newPass !== confirmPass) {
+      setPassMsg({ type: "err", text: "New passwords do not match." });
+      return;
+    }
+    setPassSaving(true);
+    try {
+      const res = await fetch(`${BASE_PATH}/api/admin/change-password`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          currentPassword: curPass,
+          newPassword: newPass,
+        }),
+      });
+      const json = (await res.json()) as { error?: string };
+      if (!res.ok) {
+        const err = json.error || "Unable to update password.";
+        setPassMsg({ type: "err", text: err });
+        notify.error(err);
+        return;
+      }
+      setCurPass("");
+      setNewPass("");
+      setConfirmPass("");
+      setPassMsg({ type: "ok", text: "Password updated successfully." });
+      showToast("Admin password updated.");
+    } catch {
+      setPassMsg({ type: "err", text: "Unable to reach server." });
+      notify.error("Unable to reach server.");
+    } finally {
+      setPassSaving(false);
+    }
+  };
+
   const showToast = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(""), 3000);
+    const isErr = /fail|error|unable|invalid|incorrect|missing/i.test(msg);
+    if (isErr) {
+      notify.error(msg);
+    } else {
+      notify.success(msg);
+    }
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -336,7 +392,7 @@ export function AdminDashboard({
 
   const leadsList = data.submissions.filter((s) => s.kind === "enquiry");
   const formsList = data.submissions.filter(
-    (s) => s.kind === "contact" || s.kind === "availability"
+    (s) => s.kind === "contact" || s.kind === "enquiry"
   );
   const newLeadsCount = leadsList.filter((s) => s.status === "new").length;
   const activeProductsCount = data.products.filter((p) => p.enabled).length;
@@ -1522,11 +1578,6 @@ export function AdminDashboard({
 
         <div className="adm-scroll">
           <div className="adm-main">
-            {toast ? (
-              <div className="adm-toast" role="status">
-                {toast}
-              </div>
-            ) : null}
 
             {tab === "dashboard" && (
               <section>
@@ -1564,7 +1615,7 @@ export function AdminDashboard({
                   <div className="adm-kpi">
                     <span>Form Submissions</span>
                     <b>{formsList.length}</b>
-                    <small>Contact &amp; availability requests</small>
+                    <small>Contact &amp; business enquiry forms</small>
                   </div>
                   <div className="adm-kpi">
                     <span>Products</span>
@@ -1617,7 +1668,7 @@ export function AdminDashboard({
                     </h3>
                     {formsList.length === 0 ? (
                       <p className="muted" style={{ margin: 0 }}>
-                        No contact or availability forms yet.
+                        No form submissions yet.
                       </p>
                     ) : (
                       <div className="adm-list">
@@ -1660,7 +1711,7 @@ export function AdminDashboard({
                       [
                         ["all", "All Forms"],
                         ["contact", "Contact"],
-                        ["availability", "Where to Buy"],
+                        ["enquiry", "Business Enquiry"],
                         ["newsletter", `Newsletter (${data.subscribers.length})`],
                       ] as const
                     ).map(([k, lbl]) => (
@@ -5310,18 +5361,6 @@ export function AdminDashboard({
                       />
                     </div>
                   </div>
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={cfg.directToConsumer}
-                      onChange={(e) =>
-                        setCfg({ ...cfg, directToConsumer: e.target.checked })
-                      }
-                    />{" "}
-                    <span>
-                      Enable direct-to-consumer messaging on Where to Buy
-                    </span>
-                  </label>
                   <div>
                     <button
                       className="btn btn-p"
@@ -5329,6 +5368,79 @@ export function AdminDashboard({
                       disabled={saving}
                     >
                       Save settings
+                    </button>
+                  </div>
+                </form>
+
+                <form
+                  className="card fs"
+                  onSubmit={handleChangePassword}
+                  style={{ maxWidth: "760px", marginTop: "24px" }}
+                >
+                  <div className="adm-section-head">
+                    <div>
+                      <h3>Change Password</h3>
+                      <small>Update the password used to sign in to this admin panel</small>
+                    </div>
+                  </div>
+                  <div>
+                    <label htmlFor="sCurPass">Current password</label>
+                    <input
+                      id="sCurPass"
+                      type="password"
+                      autoComplete="current-password"
+                      value={curPass}
+                      onChange={(e) => setCurPass(e.target.value)}
+                      required
+                    />
+                  </div>
+                  <div className="f2">
+                    <div>
+                      <label htmlFor="sNewPass">New password</label>
+                      <input
+                        id="sNewPass"
+                        type="password"
+                        autoComplete="new-password"
+                        minLength={6}
+                        value={newPass}
+                        onChange={(e) => setNewPass(e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="sConfirmPass">Confirm new password</label>
+                      <input
+                        id="sConfirmPass"
+                        type="password"
+                        autoComplete="new-password"
+                        minLength={6}
+                        value={confirmPass}
+                        onChange={(e) => setConfirmPass(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+                  {passMsg ? (
+                    <p
+                      role="alert"
+                      style={{
+                        margin: 0,
+                        fontSize: ".88rem",
+                        fontWeight: 600,
+                        color:
+                          passMsg.type === "ok" ? "#166534" : "var(--persimmon-d)",
+                      }}
+                    >
+                      {passMsg.text}
+                    </p>
+                  ) : null}
+                  <div>
+                    <button
+                      className="btn btn-p"
+                      type="submit"
+                      disabled={passSaving}
+                    >
+                      {passSaving ? "Updating..." : "Update password"}
                     </button>
                   </div>
                 </form>

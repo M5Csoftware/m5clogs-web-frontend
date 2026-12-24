@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { toast } from "react-toastify";
 import Link from "next/link";
 import { ENQ_TYPES } from "@/lib/catalog";
 import { BASE_PATH, CONFIG, trackEvent } from "@/lib/config";
@@ -126,7 +127,14 @@ export function EnquiryForm({
         categories: cats,
         message: msg,
       }),
-    }).catch(() => {});
+    })
+      .then((res) => {
+        if (res.ok) toast.success("Enquiry submitted! Our team will reach out.");
+        else toast.error("Could not submit enquiry. Please try again.");
+      })
+      .catch(() => {
+        toast.error("Unable to reach server. Please try again.");
+      });
     setSubmitted(true);
   };
 

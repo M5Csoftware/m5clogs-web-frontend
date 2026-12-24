@@ -324,7 +324,7 @@ export default async function HomePage() {
               How we work <Icon name="arrow" />
             </Link>
           </div>
-          <div className="caps">
+          <div className="caps" style={{ marginBottom: "28px" }}>
             {CAPABILITIES.map((cap, i) => (
               <div key={cap.title} className={`cap rv d${(i % 3) + 1}`}>
                 <span className="ic">
@@ -334,6 +334,48 @@ export default async function HomePage() {
                 <p>{cap.desc}</p>
               </div>
             ))}
+          </div>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+              gap: "20px",
+            }}
+          >
+            <div
+              className="about-card"
+              style={{
+                borderRadius: "14px",
+                overflow: "hidden",
+                border: "1px solid var(--line)",
+                aspectRatio: "16 / 9",
+                background: "#F4F4F4",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${BASE_PATH}/images/site/hero-cargo-plane-sunset-1200.webp`}
+                alt="International air cargo freight between Korea and India"
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
+            </div>
+            <div
+              className="about-card"
+              style={{
+                borderRadius: "14px",
+                overflow: "hidden",
+                border: "1px solid var(--line)",
+                aspectRatio: "16 / 9",
+                background: "#F4F4F4",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${BASE_PATH}/images/site/sea-freight-container-ship-1200.webp`}
+                alt="Ocean container freight between South Korea and India"
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
+            </div>
           </div>
         </div>
       </section>
@@ -354,6 +396,24 @@ export default async function HomePage() {
             <Link className="btn btn-ink" href="/partnerships?go=form">
               Start a conversation <Icon name="arrow" />
             </Link>
+            <div
+              className="about-card"
+              style={{
+                borderRadius: "14px",
+                overflow: "hidden",
+                border: "1px solid var(--line)",
+                marginTop: "24px",
+                aspectRatio: "4 / 3",
+                background: "#F4F4F4",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${BASE_PATH}/images/site/hub-weighing-parcels-1200.webp`}
+                alt="M5C Logistics team checking and weighing shipments at the hub"
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
+            </div>
           </div>
           <ol className="wl">
             <li className="rv">

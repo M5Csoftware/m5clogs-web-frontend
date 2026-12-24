@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBand, PageHero } from "@/components/SharedBlocks";
+import { BASE_PATH } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "About M5C Logistics | Korea to India",
@@ -21,176 +22,29 @@ const OPERATIONS = [
     title: "Air freight",
     desc: "Air cargo from IGI Delhi, booked and cleared by one desk.",
     href: "/import-distribution",
-    art: (
-      <svg
-        viewBox="0 0 320 150"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-        style={{ width: "100%", height: "100%", display: "block" }}
-      >
-        <rect width="320" height="150" fill="#F4F4F4" />
-        <rect x="0" y="122" width="320" height="28" fill="#E9E6E1" />
-        <path
-          d="M20 122 C 110 34, 210 26, 300 58"
-          fill="none"
-          stroke="var(--persimmon)"
-          strokeWidth="3"
-          strokeDasharray="3 8"
-          strokeLinecap="round"
-        />
-        <g transform="translate(150 38) rotate(-10)">
-          <path
-            d="M0 16 L90 11 Q105 11 105 18 Q105 25 90 25 L0 21Z"
-            fill="#1D1D1D"
-          />
-          <path d="M44 14 L64 -14 L75 -14 L66 14Z" fill="var(--persimmon)" />
-          <path d="M44 23 L64 51 L75 51 L66 23Z" fill="var(--persimmon)" />
-          <path d="M2 16 L-9 0 L4 0 L15 16Z" fill="var(--persimmon)" />
-        </g>
-        <rect x="40" y="88" width="66" height="34" fill="#E3A649" />
-        <rect x="57" y="88" width="9" height="34" fill="#B8781F" />
-        <rect x="34" y="122" width="78" height="6" fill="#1D1D1D" />
-      </svg>
-    ),
+    img: `${BASE_PATH}/images/site/air-freight-night-loading-1200.webp`,
+    alt: "Cargo plane being loaded at night for air freight",
   },
   {
     title: "Warehousing & cold storage",
     desc: "Ambient, chilled and frozen storage, consolidation and returns.",
     href: "/import-distribution",
-    art: (
-      <svg
-        viewBox="0 0 320 150"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-        style={{ width: "100%", height: "100%", display: "block" }}
-      >
-        <rect width="320" height="150" fill="#F4F4F4" />
-        <rect x="0" y="122" width="320" height="28" fill="#E9E6E1" />
-        <path d="M46 58 L124 22 L202 58 V122 H46Z" fill="#1D1D1D" />
-        <rect x="68" y="72" width="112" height="50" fill="#FFFFFF" />
-        <g fill="#E3A649">
-          <rect x="78" y="100" width="22" height="20" />
-          <rect x="104" y="100" width="22" height="20" />
-          <rect x="130" y="100" width="22" height="20" />
-          <rect x="92" y="76" width="22" height="20" />
-          <rect x="118" y="76" width="22" height="20" />
-        </g>
-        <circle
-          cx="252"
-          cy="72"
-          r="30"
-          fill="#FFFFFF"
-          stroke="var(--persimmon)"
-          strokeWidth="4"
-        />
-        <path
-          d="M265 64a14 14 0 1 0 2 14"
-          fill="none"
-          stroke="var(--persimmon)"
-          strokeWidth="3.5"
-          strokeLinecap="round"
-        />
-      </svg>
-    ),
+    img: `${BASE_PATH}/images/site/returns-sorting-1200.webp`,
+    alt: "Warehouse team sorting and storing parcels",
   },
   {
     title: "Customs clearance",
     desc: "Shipping bills, FSSAI checks and import filings handled before dispatch.",
     href: "/import-distribution",
-    art: (
-      <svg
-        viewBox="0 0 320 150"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-        style={{ width: "100%", height: "100%", display: "block" }}
-      >
-        <rect width="320" height="150" fill="#F4F4F4" />
-        <rect
-          x="96"
-          y="14"
-          width="128"
-          height="122"
-          rx="8"
-          fill="#FFFFFF"
-          stroke="#E0DBD3"
-          strokeWidth="2"
-        />
-        <rect x="114" y="30" width="66" height="8" rx="4" fill="#1D1D1D" />
-        <g stroke="#C7C2BA" strokeWidth="5" strokeLinecap="round">
-          <path d="M136 54h66M136 72h58M136 90h66" />
-        </g>
-        <g
-          fill="none"
-          stroke="var(--persimmon)"
-          strokeWidth="3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-        >
-          <path d="M114 54l5 5 8-9M114 72l5 5 8-9M114 90l5 5 8-9" />
-        </g>
-        <g transform="rotate(-12 220 112)">
-          <rect
-            x="176"
-            y="95"
-            width="88"
-            height="34"
-            rx="6"
-            fill="none"
-            stroke="var(--persimmon)"
-            strokeWidth="3.5"
-          />
-          <text
-            x="220"
-            y="117"
-            textAnchor="middle"
-            fontFamily="var(--sans)"
-            fontWeight="700"
-            fontSize="14"
-            fill="var(--persimmon)"
-          >
-            CLEARED
-          </text>
-        </g>
-      </svg>
-    ),
+    img: `${BASE_PATH}/images/site/customs-document-check-1200.webp`,
+    alt: "Customs documentation and import clearance check",
   },
   {
     title: "Sea freight",
     desc: "FCL, LCL and reefer containers between Korea and Delhi NCR ports.",
     href: "/import-distribution",
-    art: (
-      <svg
-        viewBox="0 0 320 150"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-        style={{ width: "100%", height: "100%", display: "block" }}
-      >
-        <rect width="320" height="150" fill="#F4F4F4" />
-        <rect y="110" width="320" height="40" fill="#F8D8DE" />
-        <path
-          d="M0 112 Q 20 105 40 112 T 80 112 T 120 112 T 160 112 T 200 112 T 240 112 T 280 112 T 320 112"
-          fill="none"
-          stroke="var(--persimmon)"
-          strokeWidth="2"
-          strokeOpacity=".45"
-        />
-        <path d="M50 82 H272 L252 118 H70Z" fill="#1D1D1D" />
-        <rect x="80" y="50" width="52" height="32" fill="var(--persimmon)" />
-        <rect x="136" y="50" width="52" height="32" fill="#BDBDBD" />
-        <rect x="192" y="50" width="52" height="32" fill="var(--persimmon)" />
-        <rect
-          x="108"
-          y="22"
-          width="52"
-          height="28"
-          fill="#1D1D1D"
-          stroke="#FFFFFF"
-          strokeWidth="2"
-        />
-        <rect x="164" y="22" width="52" height="28" fill="var(--persimmon)" />
-        <rect x="250" y="34" width="16" height="48" fill="#BDBDBD" />
-      </svg>
-    ),
+    img: `${BASE_PATH}/images/site/sea-freight-container-ship-1200.webp`,
+    alt: "Container ship carrying ocean sea freight",
   },
 ];
 
@@ -206,6 +60,12 @@ const LEADERS = [
     name: "Chirag Singal",
     role: "Director",
     bio: "A decade in logistics, focused on sales growth, pricing and the import business. Keeps rates competitive, billing accurate and the team aligned with what clients need.",
+  },
+  {
+    initials: "MS",
+    name: "Mansi Shekhawat",
+    role: "Overseas Business Development Manager, Imports",
+    bio: "Leads M5C's Korea import vertical, building a direct Korea-to-India trade lane for K-beauty, K-food and allied categories. Fluent in Korean, she coordinates directly with Korean suppliers while M5C manages freight, clearance, warehousing and delivery.",
   },
 ];
 
@@ -276,6 +136,7 @@ export default function AboutPage() {
               <div
                 key={s.label}
                 role="listitem"
+                className="about-card"
                 style={{
                   background: "#fff",
                   border: "1px solid var(--line)",
@@ -308,6 +169,23 @@ export default function AboutPage() {
       <section className="pad-s" aria-labelledby="story-h">
         <div className="wrap split">
           <div className="prose">
+            <div
+              style={{
+                borderRadius: "14px",
+                overflow: "hidden",
+                border: "1px solid var(--line)",
+                marginBottom: "24px",
+                aspectRatio: "16 / 9",
+                background: "#F4F4F4",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`${BASE_PATH}/images/site/about-delhi-expressway-1200.webp`}
+                alt="Delhi NCR expressway corridor connecting M5C Logistics hubs"
+                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+              />
+            </div>
             <h2 id="story-h">Our story</h2>
             <p>
               M5C Logistics began with a simple idea: Indian exporters and
@@ -409,6 +287,7 @@ export default function AboutPage() {
               <Link
                 key={op.title}
                 href={op.href}
+                className="about-card"
                 style={{
                   display: "flex",
                   flexDirection: "column",
@@ -420,8 +299,13 @@ export default function AboutPage() {
                   color: "inherit",
                 }}
               >
-                <div style={{ height: "150px", background: "#F4F4F4" }}>
-                  {op.art}
+                <div className="op-media" style={{ height: "180px", background: "#F4F4F4" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={op.img}
+                    alt={op.alt}
+                    style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                  />
                 </div>
                 <div style={{ padding: "18px 20px" }}>
                   <h3 style={{ margin: "0 0 6px", fontSize: "1.2rem" }}>
@@ -443,10 +327,10 @@ export default function AboutPage() {
       {/* Leadership */}
       <section aria-labelledby="lead-h" style={{ padding: "56px 0" }}>
         <div className="wrap">
-          <div style={{ maxWidth: "620px", marginBottom: "28px" }}>
+          <div style={{ maxWidth: "620px", marginBottom: "32px" }}>
             <span className="eyebrow">Leadership</span>
             <h2 id="lead-h" style={{ margin: "6px 0 8px" }}>
-              Leadership
+              Our Team
             </h2>
             <p className="muted" style={{ margin: 0 }}>
               Long industry experience, with hands-on management of every lane.
@@ -456,63 +340,124 @@ export default function AboutPage() {
           <div
             style={{
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
-              gap: "20px",
+              gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))",
+              gap: "24px",
             }}
           >
-            {LEADERS.map((l) => (
-              <article
-                key={l.name}
-                style={{
-                  display: "flex",
-                  gap: "18px",
-                  alignItems: "flex-start",
-                  background: "#fff",
-                  border: "1px solid var(--line)",
-                  borderRadius: "12px",
-                  padding: "24px",
-                }}
-              >
-                <span
-                  aria-hidden="true"
+            {LEADERS.map((l, idx) => {
+              const tags =
+                idx === 0
+                  ? ["Strategy", "30 yrs exp.", "Carrier network"]
+                  : idx === 1
+                    ? ["Sales & Pricing", "10 yrs exp.", "Imports"]
+                    : ["Korea → India", "Fluent Korean", "Sourcing & MOQ"];
+              return (
+                <article
+                  key={l.name}
+                  className="about-card"
                   style={{
-                    width: "52px",
-                    height: "52px",
-                    borderRadius: "12px",
-                    background: "var(--persimmon)",
-                    color: "#fff",
-                    display: "grid",
-                    placeItems: "center",
-                    fontWeight: 700,
-                    fontSize: "1.05rem",
-                    flexShrink: 0,
+                    display: "flex",
+                    flexDirection: "column",
+                    background: "#fff",
+                    border: "1px solid var(--line)",
+                    borderTop: "3px solid var(--persimmon)",
+                    borderRadius: "14px",
+                    padding: "28px 26px 24px",
+                    boxShadow: "0 10px 30px -22px rgba(17,17,17,.16)",
                   }}
                 >
-                  {l.initials}
-                </span>
-                <div>
-                  <h3 style={{ margin: "0 0 2px", fontSize: "1.3rem" }}>
-                    {l.name}
-                  </h3>
-                  <p
+                  <div
                     style={{
-                      margin: "0 0 10px",
-                      fontSize: ".88rem",
-                      fontWeight: 600,
-                      color: "var(--persimmon)",
+                      display: "flex",
+                      alignItems: "center",
+                      gap: "14px",
+                      marginBottom: "18px",
                     }}
                   >
-                    {l.role}
-                  </p>
+                    <span
+                      aria-hidden="true"
+                      style={{
+                        width: "54px",
+                        height: "54px",
+                        borderRadius: "999px",
+                        background: "var(--ink)",
+                        color: "#fff",
+                        display: "grid",
+                        placeItems: "center",
+                        fontWeight: 700,
+                        fontSize: "1.05rem",
+                        letterSpacing: "0.03em",
+                        flexShrink: 0,
+                        boxShadow: "0 0 0 4px var(--paper)",
+                      }}
+                    >
+                      {l.initials}
+                    </span>
+                    <div style={{ minWidth: 0 }}>
+                      <h3 style={{ margin: "0 0 4px", fontSize: "1.28rem", lineHeight: 1.15 }}>
+                        {l.name}
+                      </h3>
+                      <p
+                        style={{
+                          margin: 0,
+                          fontSize: ".8rem",
+                          fontWeight: 600,
+                          color: "var(--persimmon)",
+                          lineHeight: 1.3,
+                        }}
+                      >
+                        {l.role}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div
+                    style={{
+                      height: "1px",
+                      background: "var(--line)",
+                      marginBottom: "16px",
+                    }}
+                  />
+
                   <p
                     className="muted"
-                    style={{ margin: 0, fontSize: ".92rem", lineHeight: 1.55 }}
+                    style={{
+                      margin: "0 0 20px",
+                      fontSize: ".93rem",
+                      lineHeight: 1.62,
+                    }}
                   >
                     {l.bio}
                   </p>
-                </div>
-              </article>
-            ))}
+
+                  <div
+                    style={{
+                      display: "flex",
+                      flexWrap: "wrap",
+                      gap: "6px",
+                      marginTop: "auto",
+                    }}
+                  >
+                    {tags.map((tag) => (
+                      <span
+                        key={tag}
+                        style={{
+                          fontSize: ".75rem",
+                          fontWeight: 500,
+                          padding: "4px 10px",
+                          borderRadius: "999px",
+                          background: "var(--paper)",
+                          border: "1px solid var(--line)",
+                          color: "var(--ink)",
+                        }}
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -550,6 +495,7 @@ export default function AboutPage() {
             {MARKETS.map((m) => (
               <div
                 key={m.code}
+                className="about-card"
                 style={{
                   background: "#fff",
                   border: "1px solid var(--line)",
@@ -622,6 +568,7 @@ export default function AboutPage() {
             {VALUES.map((v) => (
               <div
                 key={v.title}
+                className="about-card"
                 style={{
                   background: "#fff",
                   border: "1px solid var(--line)",
