@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CtaBand, PageHero } from "@/components/SharedBlocks";
+import { ResponsiveImg } from "@/components/ResponsiveImg";
 import { BASE_PATH } from "@/lib/config";
 
 export const metadata: Metadata = {
@@ -118,6 +119,7 @@ export default function AboutPage() {
         }
         lead="Founded in 2023 on 30 years of industry experience, M5C Logistics connects Indian businesses with five major overseas markets — backed by 300+ professionals in India and abroad, and a dedicated imports lane from South Korea."
         hg="소개"
+        img="about-banner-seoul"
         ctas={false}
       />
 
@@ -213,6 +215,11 @@ export default function AboutPage() {
 
           <aside>
             <div className="side">
+              <ResponsiveImg
+                name="about-at-a-glance-workspace"
+                alt="Our workspace: shipping documents and Korean product samples"
+                className="ph side-ph"
+              />
               <h3
                 style={{
                   color: "var(--ink)",

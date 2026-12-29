@@ -15,6 +15,7 @@ export default function PrivacyPage() {
         currentPath="/privacy"
         title="Privacy policy"
         hg="정책"
+        img="above-footer-air-freight"
         ctas={false}
       />
       <section className="pad-s">

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ContactForm } from "@/components/ContactForm";
 import { PageHero, WhatsAppButton } from "@/components/SharedBlocks";
+import { ResponsiveImg } from "@/components/ResponsiveImg";
 import { CONFIG } from "@/lib/config";
 import { BASE_PATH } from "@/lib/config";
 
@@ -31,6 +32,7 @@ export default async function ContactPage({
         }
         lead="Business enquiries, brand partnerships or product questions. We'd love to hear from you."
         hg="연락"
+        img="contact-banner"
         ctas={false}
       />
 
@@ -40,22 +42,11 @@ export default async function ContactPage({
 
           <aside>
             <div className="side">
-              <div
-                style={{
-                  borderRadius: "10px",
-                  overflow: "hidden",
-                  marginBottom: "16px",
-                  aspectRatio: "16 / 10",
-                  background: "#F4F4F4",
-                }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={`${BASE_PATH}/images/site/support-agent-1200.webp`}
-                  alt="M5C Logistics support team ready to help"
-                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-                />
-              </div>
+              <ResponsiveImg
+                name="contact-side-handshake"
+                alt="Agreeing a supply partnership"
+                className="ph side-ph"
+              />
               <h3 style={{ color: "var(--ink)", font: "400 1.8rem/1.1 var(--serif)" }}>
                 Reach us directly
               </h3>

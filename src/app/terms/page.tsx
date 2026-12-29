@@ -15,6 +15,7 @@ export default function TermsPage() {
         currentPath="/terms"
         title="Terms of use"
         hg="약관"
+        img="above-footer-air-freight"
         ctas={false}
       />
       <section className="pad-s">

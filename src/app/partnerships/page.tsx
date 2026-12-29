@@ -3,6 +3,7 @@ import Link from "next/link";
 import { EnquiryForm } from "@/components/EnquiryForm";
 import { Icon } from "@/components/Icons";
 import { PageHero, WhatsAppButton } from "@/components/SharedBlocks";
+import { ResponsiveImg } from "@/components/ResponsiveImg";
 import { ENQ_TYPES, type IconKey } from "@/lib/catalog";
 import { BASE_PATH } from "@/lib/config";
 
@@ -73,40 +74,40 @@ export default async function PartnershipsPage({
         }
         lead="Ways to work with M5C Logs, whether you sell in India or make products in Korea."
         hg="파트너"
+        img="partnerships-banner"
         ctas={false}
       />
 
       <section className="pad-s">
         <div className="wrap">
           <div
-            style={{
-              borderRadius: "14px",
-              overflow: "hidden",
-              border: "1px solid var(--line)",
-              marginBottom: "28px",
-              aspectRatio: "21 / 7",
-              background: "#F4F4F4",
-            }}
-          >
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={`${BASE_PATH}/images/site/export-desk-team-1200.webp`}
-              alt="M5C Logistics export and partnerships team"
-              style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-            />
-          </div>
-          <div
             className="grid4"
             style={{
               gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))",
             }}
           >
-            {GROUPS.map((g, i) => (
+            {GROUPS.map((g, i) => {
+              const cardImg =
+                (
+                  {
+                    Retail: "29-bring-korean-products-banner",
+                    "Wholesale & distribution": "food-wholesale-banner",
+                    "Salons & clinics": "who-we-supply-pharmacy",
+                    "E-commerce": "card-ecommerce-sellers",
+                    "Korean brands": "22-step1-source",
+                  } as Record<string, string>
+                )[g.title] || "29-bring-korean-products-banner";
+              return (
               <div
                 key={g.title}
                 className={`bcard rv d${(i % 3) + 1}`}
                 style={{ padding: "26px" }}
               >
+                <ResponsiveImg
+                  name={cardImg}
+                  alt={`${g.title} partners`}
+                  className="ph card-ph"
+                />
                 <span
                   style={{
                     width: "46px",
@@ -130,7 +131,8 @@ export default async function PartnershipsPage({
                 </p>
                 <p style={{ fontSize: ".93rem", margin: 0 }}>{g.desc}</p>
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </section>
