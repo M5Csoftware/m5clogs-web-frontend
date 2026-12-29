@@ -25,6 +25,7 @@ export default function ImportDistributionPage() {
         }
         lead="How we source, procure and import Korean products into India, export from India, and the part M5C Logs plays at each stage."
         hg="수입"
+        img="import-export-banner-air-sea"
       />
 
       <section className="pad-s">

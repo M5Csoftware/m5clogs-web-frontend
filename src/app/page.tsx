@@ -2,6 +2,7 @@ import Link from "next/link";
 import { HeroCanvas } from "@/components/HeroCanvas";
 import { Icon } from "@/components/Icons";
 import { ProductArt } from "@/components/ProductArt";
+import { ResponsiveImg } from "@/components/ResponsiveImg";
 import {
   BrandWall,
   CtaBand,
@@ -53,6 +54,13 @@ export default async function HomePage() {
     <>
       <section className="hero">
         <div className="hero-bg" aria-hidden="true">
+          <span className="photo">
+            <ResponsiveImg
+              name="01-hero-background-air-sea"
+              alt=""
+              loading="eager"
+            />
+          </span>
           <span className="blob b1" />
           <span className="blob b2" />
           <span className="blob b3" />
@@ -147,6 +155,11 @@ export default async function HomePage() {
             <h2 className="rv">
               A bridge between <em>Korea</em> and India.
             </h2>
+            <ResponsiveImg
+              name="02-who-we-are"
+              alt="Checking a carton of imported Korean skincare and food products in India"
+              className="ph intro-ph rv d1"
+            />
           </div>
           <div>
             <p className="big rv d1">
@@ -206,6 +219,11 @@ export default async function HomePage() {
 
           <div className="duo">
             <Link className="cat beauty rv" href="/products/skincare-beauty">
+              <ResponsiveImg
+                name="03-category-card-skincare"
+                alt="Korean skincare products: cleanser, toner, serum, cream and sunscreen"
+                className="ph cat-ph"
+              />
               <span className="hg" aria-hidden="true">
                 뷰티
               </span>
@@ -248,6 +266,11 @@ export default async function HomePage() {
             </Link>
 
             <Link className="cat food rv d1" href="/products/food-beverages">
+              <ResponsiveImg
+                name="04-category-card-food"
+                alt="Korean ramyeon, snacks, chilli paste, seaweed and milk drink"
+                className="ph cat-ph"
+              />
               <span className="hg" aria-hidden="true">
                 식품
               </span>
@@ -306,7 +329,10 @@ export default async function HomePage() {
         />
       ))}
 
-      <section className="pad dark" style={{ paddingTop: 0 }}>
+      <section className="pad dark has-sec-bg" style={{ paddingTop: 0 }}>
+        <div className="sec-bg" aria-hidden="true">
+          <ResponsiveImg name="19-capabilities-background" alt="" />
+        </div>
         <div className="wrap">
           <div
             className="shead"
@@ -396,24 +422,11 @@ export default async function HomePage() {
             <Link className="btn btn-ink" href="/partnerships?go=form">
               Start a conversation <Icon name="arrow" />
             </Link>
-            <div
-              className="about-card"
-              style={{
-                borderRadius: "14px",
-                overflow: "hidden",
-                border: "1px solid var(--line)",
-                marginTop: "24px",
-                aspectRatio: "4 / 3",
-                background: "#F4F4F4",
-              }}
-            >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={`${BASE_PATH}/images/site/hub-weighing-parcels-1200.webp`}
-                alt="M5C Logistics team checking and weighing shipments at the hub"
-                style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
-              />
-            </div>
+            <ResponsiveImg
+              name="20-why-choose-us"
+              alt="Discussing a Korean product catalogue with an Indian retailer"
+              className="ph why-ph"
+            />
           </div>
           <ol className="wl">
             <li className="rv">
@@ -465,7 +478,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="pad paper">
+      <section className="pad paper has-sec-bg">
+        <div className="sec-bg" aria-hidden="true">
+          <ResponsiveImg name="21-brands-background" alt="" />
+        </div>
         <div className="wrap">
           <div className="shead">
             <div>
@@ -532,19 +548,37 @@ export default async function HomePage() {
           </div>
 
           <ol className="proc">
-            {PROCESS.map((stage, i) => (
+            {PROCESS.map((stage, i) => {
+              const stepImgs = [
+                "22-step1-source",
+                "23-step2-procure",
+                "24-step3-ship-air",
+                "25-step4-clear-air-sea",
+                "26-step5-store",
+                "27-step6-distribute",
+              ];
+              return (
               <li key={stage.title} className={`rv d${(i % 3) + 1}`}>
+                <ResponsiveImg
+                  name={stepImgs[i] || "22-step1-source"}
+                  alt={`${stage.title} – Korea to India import process`}
+                  className="ph proc-ph"
+                />
                 <span className="dot">{i + 1}</span>
                 <span className="where">{stage.where}</span>
                 <h3>{stage.title}</h3>
                 <p>{stage.desc}</p>
               </li>
-            ))}
+              );
+            })}
           </ol>
         </div>
       </section>
 
-      <section className="pad jade">
+      <section className="pad jade has-sec-bg">
+        <div className="sec-bg" aria-hidden="true">
+          <ResponsiveImg name="28-partnerships-background" alt="" />
+        </div>
         <div className="wrap">
           <div className="shead">
             <div>

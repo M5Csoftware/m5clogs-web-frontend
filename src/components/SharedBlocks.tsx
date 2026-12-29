@@ -4,6 +4,7 @@ import { CATS, type ArtKey, type CategoryKey, type Subcategory } from "@/lib/cat
 import { getBcatLabel, POSTS, type Post } from "@/lib/insights";
 import { Icon } from "./Icons";
 import { PostCover, ProductArt } from "./ProductArt";
+import { ResponsiveImg } from "./ResponsiveImg";
 
 export function WhatsAppButton({
   className,
@@ -132,6 +133,7 @@ export function PageHero({
   hg,
   artKey,
   mockup,
+  img,
   ctas = true,
   bg,
 }: {
@@ -142,11 +144,20 @@ export function PageHero({
   hg?: string;
   artKey?: ArtKey;
   mockup?: { src: string; alt: string };
+  img?: string;
   ctas?: boolean;
   bg?: string;
 }) {
   return (
-    <section className="phero" style={bg ? { background: bg } : undefined}>
+    <section
+      className={`phero${img ? " has-img" : ""}`}
+      style={bg ? { background: bg } : undefined}
+    >
+      {img ? (
+        <div className="phero-img" aria-hidden="true">
+          <ResponsiveImg name={img} alt="" loading="eager" />
+        </div>
+      ) : null}
       <div className="wrap in">
         <div>
           <Breadcrumbs items={crumbs} currentPath={currentPath} />
@@ -184,10 +195,21 @@ export function PageHero({
   );
 }
 
+const BLOG_COVER_MAP: Record<string, string> = {
+  "korean-skincare-steps-explained": "korean-skincare-wholesale-india",
+  "korean-ramyeon-snacks-guide-retailers": "korean-ramen-wholesale-india",
+  "questions-to-ask-korean-product-importer": "korean-products-importer-india",
+  "why-korean-products-are-growing-in-india": "k-beauty-market-india-2026",
+};
+
 export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
+  const coverName = BLOG_COVER_MAP[post.slug];
   return (
     <Link className={`post rv d${(index % 3) + 1}`} href={`/insights/${post.slug}`}>
-      <div className="cv">
+      <div className="cv" style={{ position: "relative" }}>
+        {coverName ? (
+          <ResponsiveImg name={coverName} alt={post.title} className="ph fill" />
+        ) : null}
         <PostCover kind={post.cover} title={post.title} />
       </div>
       <div className="m">
@@ -203,6 +225,23 @@ export function PostCard({ post, index = 0 }: { post: Post; index?: number }) {
   );
 }
 
+const SUB_V2_MAP: Record<string, string> = {
+  cleansers: "05-skincare-face-cleansers",
+  toners: "06-skincare-toners",
+  serums: "07-skincare-serums",
+  moisturisers: "08-skincare-moisturisers",
+  sunscreens: "09-skincare-sunscreens",
+  "sheet-masks": "10-skincare-sheet-masks",
+  "personal-care": "11-skincare-personal-care",
+  "instant-noodles": "12-food-instant-noodles",
+  snacks: "13-food-snacks",
+  sauces: "14-food-sauces",
+  seaweed: "15-food-seaweed",
+  beverages: "16-food-beverages",
+  "ready-to-eat": "17-food-ready-to-eat",
+  specialty: "18-food-specialty",
+};
+
 export function SubCard({
   catKey,
   sub,
@@ -215,6 +254,7 @@ export function SubCard({
   tint?: string;
 }) {
   const cat = (CATS as Record<string, (typeof CATS)[CategoryKey]>)[catKey];
+  const v2Name = SUB_V2_MAP[sub.slug];
   const imgSrc = sub.mockup
     ? sub.mockup.startsWith("/images/")
       ? `${BASE_PATH}${sub.mockup}`
@@ -225,7 +265,7 @@ export function SubCard({
       className={`sub rv d${(index % 3) + 1}`}
       href={`/products/${catKey}/${sub.slug}`}
     >
-      <div className="pic" style={{ background: tint || cat?.tint || "#F2F2F2" }}>
+      <div className="pic" style={{ background: tint || cat?.tint || "#F2F2F2", position: "relative" }}>
         {imgSrc ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
@@ -233,6 +273,8 @@ export function SubCard({
             alt={sub.name}
             className="prod-mockup"
           />
+        ) : v2Name ? (
+          <ResponsiveImg name={v2Name} alt={sub.name} className="ph fill" />
         ) : (
           <ProductArt kind={sub.art} />
         )}
@@ -248,7 +290,10 @@ export function CtaBand() {
   return (
     <section className="pad-s">
       <div className="wrap">
-        <div className="cta rv">
+        <div className="cta rv has-cta-bg">
+          <div className="cta-bg" aria-hidden="true">
+            <ResponsiveImg name="29-bring-korean-products-banner" alt="" />
+          </div>
           <div>
             <span className="eyebrow">
               Let&apos;s talk <span className="kr">함께해요</span>

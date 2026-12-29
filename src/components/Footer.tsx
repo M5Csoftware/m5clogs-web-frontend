@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { BASE_PATH, CONFIG, getWhatsAppHref, trackEvent } from "@/lib/config";
 import { POSTS } from "@/lib/insights";
 import { BrandLogo, Icon } from "./Icons";
+import { ResponsiveImg } from "./ResponsiveImg";
 
 export function Footer() {
   const pathname = usePathname();
@@ -51,6 +52,27 @@ export function Footer() {
   return (
     <footer className="site" id="footer">
       <div className="wrap">
+        <div className="foot-tiles">
+          <figure className="ft">
+            <ResponsiveImg
+              name="24-step3-ship-air"
+              alt="Air freight: cargo being loaded onto a cargo plane"
+            />
+            <figcaption>
+              Air freight<span>항공 운송</span>
+            </figcaption>
+          </figure>
+          <figure className="ft">
+            <ResponsiveImg
+              name="above-footer-air-freight"
+              alt="Sea and air freight: cargo plane over a container port with a ship"
+            />
+            <figcaption>
+              Sea + air freight<span>해운 · 항공</span>
+            </figcaption>
+          </figure>
+        </div>
+
         <div className="topline">
           <h2>
             Korea&apos;s finest,{" "}

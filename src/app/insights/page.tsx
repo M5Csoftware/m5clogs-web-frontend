@@ -4,7 +4,8 @@ import { Icon } from "@/components/Icons";
 import { InsightsExplorer } from "@/components/InsightsExplorer";
 import { PostCover } from "@/components/ProductArt";
 import { Breadcrumbs, CtaBand } from "@/components/SharedBlocks";
-import { CONFIG, fmtDate, readingMinutes } from "@/lib/config";
+import { ResponsiveImg } from "@/components/ResponsiveImg";
+import { CONFIG, BASE_PATH, fmtDate, readingMinutes } from "@/lib/config";
 import { getBcatLabel, POSTS } from "@/lib/insights";
 import { fetchLiveBlogs } from "@/lib/liveBlogs";
 
@@ -69,7 +70,10 @@ export default async function InsightsPage({
 
   return (
     <>
-      <section className="phero" style={{ paddingBottom: "30px" }}>
+      <section className="phero has-img" style={{ paddingBottom: "30px" }}>
+        <div className="phero-img" aria-hidden="true">
+          <ResponsiveImg name="insights-banner" alt="" loading="eager" />
+        </div>
         <div className="wrap in">
           <div>
             <Breadcrumbs

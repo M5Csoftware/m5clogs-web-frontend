@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ProductArt } from "@/components/ProductArt";
+import { ResponsiveImg } from "@/components/ResponsiveImg";
 import {
   CtaBand,
   FaqAccordion,
@@ -128,6 +129,7 @@ export default async function CategoryPage({
         artKey={
           heroMockup ? undefined : isF ? "noodles" : cat.subs[0]?.art || "jar"
         }
+        img={isB ? "skincare-page-banner" : isF ? "food-page-banner" : undefined}
         mockup={
           heroMockup
             ? {
@@ -157,7 +159,7 @@ export default async function CategoryPage({
             >
               {cat.subs.map((s) => {
                 const subCount = cat.products.filter(
-                  (p) => p.subcategory === s.slug
+                  (p) => p.subcategory === s.slug,
                 ).length;
                 return (
                   <article
@@ -219,15 +221,42 @@ export default async function CategoryPage({
                           }}
                         />
                       ) : (
-                        <div
-                          style={{
-                            width: "110px",
-                            height: "110px",
-                            color: "var(--ink)",
-                          }}
-                        >
-                          <ProductArt kind={s.art} />
-                        </div>
+                        (() => {
+                          const v2SubMap: Record<string, string> = {
+                            cleansers: "05-skincare-face-cleansers",
+                            toners: "06-skincare-toners",
+                            serums: "07-skincare-serums",
+                            moisturisers: "08-skincare-moisturisers",
+                            sunscreens: "09-skincare-sunscreens",
+                            "sheet-masks": "10-skincare-sheet-masks",
+                            "personal-care": "11-skincare-personal-care",
+                            "instant-noodles": "12-food-instant-noodles",
+                            snacks: "13-food-snacks",
+                            sauces: "14-food-sauces",
+                            seaweed: "15-food-seaweed",
+                            beverages: "16-food-beverages",
+                            "ready-to-eat": "17-food-ready-to-eat",
+                            specialty: "18-food-specialty",
+                          };
+                          const v2Name = v2SubMap[s.slug];
+                          return v2Name ? (
+                            <ResponsiveImg
+                              name={v2Name}
+                              alt={s.name}
+                              className="ph fill"
+                            />
+                          ) : (
+                            <div
+                              style={{
+                                width: "110px",
+                                height: "110px",
+                                color: "var(--ink)",
+                              }}
+                            >
+                              <ProductArt kind={s.art} />
+                            </div>
+                          );
+                        })()
                       )}
                     </Link>
 
