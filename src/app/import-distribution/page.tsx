@@ -51,12 +51,7 @@ export default function ImportDistributionPage() {
             {CAPABILITIES.map((cap, i) => (
               <div
                 key={cap.title}
-                className="subblock"
-                style={{
-                  gridTemplateColumns: "70px 1fr",
-                  gap: "24px",
-                  padding: "34px 0",
-                }}
+                className="subblock imp-cap-row"
               >
                 <span
                   className="ic"

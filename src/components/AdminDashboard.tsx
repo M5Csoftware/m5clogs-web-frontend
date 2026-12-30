@@ -2635,12 +2635,7 @@ export function AdminDashboard({
                 </div>
 
                 <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "320px 1fr",
-                    gap: "20px",
-                    alignItems: "start",
-                  }}
+                  className="adm-pick-split"
                 >
                   <div className="card" style={{ padding: "16px" }}>
                     <div className="adm-section-head" style={{ marginBottom: "12px" }}>
@@ -3922,12 +3917,7 @@ export function AdminDashboard({
 
                 {catMode === "main" ? (
                 <div
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "340px 1fr",
-                    gap: "20px",
-                    alignItems: "start",
-                  }}
+                  className="adm-pick-split"
                 >
                   <div className="card" style={{ padding: "16px" }}>
                     <div
@@ -4044,12 +4034,7 @@ export function AdminDashboard({
                 </div>
                 ) : (
                   <div
-                    style={{
-                      display: "grid",
-                      gridTemplateColumns: "340px 1fr",
-                      gap: "20px",
-                      alignItems: "start",
-                    }}
+                    className="adm-pick-split"
                   >
                     <div className="card" style={{ padding: "16px" }}>
                       <div
@@ -4247,12 +4232,7 @@ export function AdminDashboard({
 
                   return (
                     <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "320px 1fr",
-                        gap: "20px",
-                        alignItems: "start",
-                      }}
+                      className="adm-pick-split"
                     >
                       <div className="card" style={{ padding: "16px" }}>
                         <div
@@ -4560,12 +4540,7 @@ export function AdminDashboard({
 
                   return (
                     <div
-                      style={{
-                        display: "grid",
-                        gridTemplateColumns: "320px 1fr",
-                        gap: "20px",
-                        alignItems: "start",
-                      }}
+                      className="adm-pick-split"
                     >
                       <div className="card" style={{ padding: "16px" }}>
                         <div

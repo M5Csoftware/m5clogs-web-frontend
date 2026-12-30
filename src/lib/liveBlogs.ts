@@ -68,10 +68,10 @@ export function renderBlogBlocksToHtml(blocks: BlogBlock[]): string {
           if (block.layout && block.layout !== "none" && block.src) {
             const fig = `<figure style="margin:0"><img src="${escapeHtml(block.src)}" alt="${escapeHtml(block.alt || "")}" style="width:100%;border-radius:10px;display:block" />${block.caption ? `<figcaption class="muted" style="font-size:.84rem;margin-top:6px">${escapeHtml(block.caption)}</figcaption>` : ""}</figure>`;
             if (block.layout === "left-image") {
-              return `<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:20px;align-items:center;margin:20px 0">${fig}${pHtml}</div>`;
+              return `<div class="blog-split-img">${fig}${pHtml}</div>`;
             }
             if (block.layout === "right-image") {
-              return `<div style="display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:center;margin:20px 0">${pHtml}${fig}</div>`;
+              return `<div class="blog-split-img blog-split-img-r">${pHtml}${fig}</div>`;
             }
             if (block.layout === "top-image") {
               return `${fig}${pHtml}`;
