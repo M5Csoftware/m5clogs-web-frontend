@@ -364,7 +364,7 @@ export function BrandLogo() {
             whiteSpace: "nowrap",
           }}
         >
-          M5 Continents
+          M5 Continent
         </b>
         <small
           style={{
