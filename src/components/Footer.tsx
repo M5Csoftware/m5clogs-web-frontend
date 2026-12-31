@@ -52,7 +52,7 @@ export function Footer() {
   return (
     <footer className="site" id="footer">
       <div className="wrap">
-        <div className="foot-tiles">
+        <div className="foot-tiles" style={{ gridTemplateColumns: "1fr" }}>
           <figure className="ft">
             <ResponsiveImg
               name="24-step3-ship-air"
@@ -60,15 +60,6 @@ export function Footer() {
             />
             <figcaption>
               Air freight<span>항공 운송</span>
-            </figcaption>
-          </figure>
-          <figure className="ft">
-            <ResponsiveImg
-              name="above-footer-air-freight"
-              alt="Sea and air freight: cargo plane over a container port with a ship"
-            />
-            <figcaption>
-              Sea + air freight<span>해운 · 항공</span>
             </figcaption>
           </figure>
         </div>
